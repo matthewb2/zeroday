@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { VulnerabilityLab } from "@/data/patterns";
+import { VulnerabilityLab } from "@/lib/patterns";
 
 export function LocalTutorialSection({ lab }: { lab: VulnerabilityLab }) {
   const [activeFileIdx, setActiveFileIdx] = useState(0);

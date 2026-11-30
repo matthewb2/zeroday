@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { VULNERABILITY_PATTERNS, VulnerabilityPattern } from "@/data/patterns";
+import { fetchPatterns, VulnerabilityPattern } from "@/lib/patterns";
 import { formatKstDate } from "@/lib/dateFormat";
 
 function ZeroDayNetShieldLogo() {
@@ -67,23 +67,55 @@ function getMatchedSnippet(pattern: VulnerabilityPattern, query: string): string
 }
 
 export default function ZeroDayNetHomePage() {
+  const [patterns, setPatterns] = useState<VulnerabilityPattern[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
   const [query, setQuery] = useState("");
   const [selectedLang, setSelectedLang] = useState<string>("ALL");
   const [selectedCategory, setSelectedCategory] = useState<string>("ALL");
 
-  const languages = useMemo(() => {
-    const set = new Set(VULNERABILITY_PATTERNS.map((p) => p.language));
-    return ["ALL", ...Array.from(set)];
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    setError(null);
+
+    fetchPatterns()
+      .then((data) => {
+        if (!cancelled) {
+          setPatterns(data);
+        }
+      })
+      .catch((e: unknown) => {
+        if (!cancelled) {
+          const message = e instanceof Error ? e.message : "패턴 데이터를 불러오지 못했습니다.";
+          setError(message);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  const categories = useMemo(() => {
-    const set = new Set(VULNERABILITY_PATTERNS.map((p) => p.category));
+  const languages = useMemo(() => {
+    const set = new Set(patterns.map((p) => p.language));
     return ["ALL", ...Array.from(set)];
-  }, []);
+  }, [patterns]);
+
+  const categories = useMemo(() => {
+    const set = new Set(patterns.map((p) => p.category));
+    return ["ALL", ...Array.from(set)];
+  }, [patterns]);
 
   const filteredPatterns = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return VULNERABILITY_PATTERNS.filter((item) => {
+    return patterns.filter((item) => {
       const langOk = selectedLang === "ALL" || item.language === selectedLang;
       const catOk = selectedCategory === "ALL" || item.category === selectedCategory;
       if (!langOk || !catOk) return false;
@@ -106,7 +138,7 @@ export default function ZeroDayNetHomePage() {
 
       return haystack.includes(q);
     });
-  }, [query, selectedLang, selectedCategory]);
+  }, [patterns, query, selectedLang, selectedCategory]);
 
   return (
     <>
@@ -130,7 +162,7 @@ export default function ZeroDayNetHomePage() {
                 제로데이넷(ZeroDayNet) · 취약 코드 &amp; 방어 패턴 탐색기
               </span>
               <span className="text-xs text-slate-500">
-                총 {VULNERABILITY_PATTERNS.length}개 패턴 등록됨
+                총 {patterns.length}개 패턴 등록됨
               </span>
             </div>
             <h1 className="mt-3 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
@@ -217,8 +249,19 @@ export default function ZeroDayNetHomePage() {
             <span className="text-xs text-slate-500">카드를 클릭해 상세 코드 비교 보기</span>
           </div>
 
-          {/* 패턴 카드 목록 */}
-          {filteredPatterns.length === 0 ? (
+          {loading ? (
+            <div className="rounded-xl border border-slate-200 bg-white p-10 text-center">
+              <p className="text-sm font-medium text-slate-700">백엔드에서 패턴 데이터를 불러오는 중...</p>
+            </div>
+          ) : error ? (
+            <div className="rounded-xl border border-rose-200 bg-rose-50 p-10 text-center">
+              <p className="text-sm font-medium text-rose-800">데이터를 불러오지 못했습니다.</p>
+              <p className="mt-1 text-xs text-rose-700">{error}</p>
+              <p className="mt-2 text-xs text-slate-600">
+                백엔드 서버(`http://localhost:8000`) 실행 상태와 CORS 설정을 확인하세요.
+              </p>
+            </div>
+          ) : filteredPatterns.length === 0 ? (
             <div className="rounded-xl border border-slate-200 bg-white p-10 text-center">
               <p className="text-sm font-medium text-slate-700">
                 조건에 맞는 취약 패턴이 없습니다.
@@ -282,8 +325,6 @@ export default function ZeroDayNetHomePage() {
                   </div>
                 </Link>
               ))}
-              
-              
             </section>
           )}
         </div>

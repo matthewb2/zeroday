@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { VULNERABILITY_PATTERNS, CodeLine } from "@/data/patterns";
+import { CodeLine, VulnerabilityPattern, fetchPatternBySlug } from "@/lib/patterns";
 import { formatKstDate } from "@/lib/dateFormat";
 import { LocalTutorialSection } from "@/components/LocalTutorialSection";
 
@@ -103,30 +103,76 @@ function CodePanel({
 
 export default function PatternDetailPage() {
   const params = useParams<{ slug: string }>();
-  const pattern =
-    VULNERABILITY_PATTERNS.find((p) => p.slug === params?.slug) ??
-    VULNERABILITY_PATTERNS[0];
+  const slug = params?.slug;
+
+  const [pattern, setPattern] = useState<VulnerabilityPattern | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const [viewMode, setViewMode] = useState<ViewMode>("split");
   const [selectedNote, setSelectedNote] = useState<{
     side: "vuln" | "patch";
     line: CodeLine;
-  } | null>(() => {
-    const firstVuln = pattern?.vulnerableLines.find((l) => l.highlight === "vuln");
-    return firstVuln ? { side: "vuln", line: firstVuln } : null;
-  });
+  } | null>(null);
 
-  if (!pattern) {
-    return (
-      <main className="min-h-screen bg-slate-50 p-8 text-sm text-slate-700">
-        표시할 패턴 데이터가 없습니다.
-      </main>
-    );
-  }
+  useEffect(() => {
+    if (!slug) {
+      setLoading(false);
+      setError("패턴 slug가 없습니다.");
+      return;
+    }
+
+    let cancelled = false;
+    setLoading(true);
+    setError(null);
+    setPattern(null);
+    setSelectedNote(null);
+
+    fetchPatternBySlug(slug)
+      .then((data) => {
+        if (cancelled) return;
+        setPattern(data);
+        const firstVuln = data.vulnerableLines.find((l) => l.highlight === "vuln");
+        if (firstVuln) {
+          setSelectedNote({ side: "vuln", line: firstVuln });
+        }
+      })
+      .catch((e: unknown) => {
+        if (cancelled) return;
+        const message = e instanceof Error ? e.message : "패턴 데이터를 불러오지 못했습니다.";
+        setError(message);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [slug]);
 
   const handleSelectLine = (side: "vuln" | "patch", line: CodeLine) => {
     setSelectedNote({ side, line });
   };
+
+  if (loading) {
+    return (
+      <main className="min-h-screen bg-slate-50 p-8 text-sm text-slate-700">
+        백엔드에서 패턴 상세 데이터를 불러오는 중...
+      </main>
+    );
+  }
+
+  if (error || !pattern) {
+    return (
+      <main className="min-h-screen bg-slate-50 p-8 text-sm text-slate-700 space-y-3">
+        <p>{error ?? "표시할 패턴 데이터가 없습니다."}</p>
+        <Link href="/" className="inline-flex text-sm font-semibold text-slate-900 underline">
+          패턴 목록으로 돌아가기
+        </Link>
+      </main>
+    );
+  }
 
   return (
     <main className="min-h-screen bg-slate-50 text-slate-900">
