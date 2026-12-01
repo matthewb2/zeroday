@@ -1,0 +1,320 @@
+"use client";
+
+import React, { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { createPattern, CodeLine, LabFile, LabStep } from "@/lib/patterns";
+
+type Severity = "CRITICAL" | "HIGH" | "MEDIUM" | "LOW";
+
+const emptyCodeLine = (line: number): CodeLine => ({ line, code: "", highlight: undefined, note: "" });
+const emptyLabFile = (): LabFile => ({ filename: "", content: "" });
+const emptyLabStep = (stepNumber: number): LabStep => ({
+  stepNumber,
+  title: "",
+  commandOrAction: "",
+  expectedOutput: "",
+  checkPoint: "",
+});
+
+export default function NewPatternPage() {
+  const router = useRouter();
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const [form, setForm] = useState({
+    slug: "",
+    title: "",
+    cveId: "",
+    cweId: "",
+    severity: "HIGH" as Severity,
+    language: "",
+    category: "",
+    protocol: "",
+    targetPort: "",
+    attackVector: "",
+    tags: "",
+    summaryCause: "",
+    summaryEffect: "",
+    summaryDefense: "",
+    attackExample: "",
+    defensePoint: "",
+  });
+
+  const [vulnerableLines, setVulnerableLines] = useState<CodeLine[]>([emptyCodeLine(1)]);
+  const [patchedLines, setPatchedLines] = useState<CodeLine[]>([emptyCodeLine(1)]);
+
+  const [includeLab, setIncludeLab] = useState(false);
+  const [labPrerequisites, setLabPrerequisites] = useState("");
+  const [labPatchVerification, setLabPatchVerification] = useState("");
+  const [labFiles, setLabFiles] = useState<LabFile[]>([emptyLabFile()]);
+  const [labSteps, setLabSteps] = useState<LabStep[]>([emptyLabStep(1)]);
+
+  const setField = (key: keyof typeof form, value: string) =>
+    setForm((prev) => ({ ...prev, [key]: value }));
+
+  const updateCodeLine = (
+    kind: "vuln" | "patch",
+    index: number,
+    key: keyof CodeLine,
+    value: string
+  ) => {
+    const setter = kind === "vuln" ? setVulnerableLines : setPatchedLines;
+    setter((prev) =>
+      prev.map((line, i) =>
+        i !== index
+          ? line
+          : {
+              ...line,
+              [key]:
+                key === "line"
+                  ? Number(value) || 0
+                  : key === "highlight"
+                    ? (value === "" ? undefined : (value as CodeLine["highlight"]))
+                    : value,
+            }
+      )
+    );
+  };
+
+  const addCodeLine = (kind: "vuln" | "patch") => {
+    const setter = kind === "vuln" ? setVulnerableLines : setPatchedLines;
+    setter((prev) => [...prev, emptyCodeLine(prev.length + 1)]);
+  };
+
+  const removeCodeLine = (kind: "vuln" | "patch", index: number) => {
+    const setter = kind === "vuln" ? setVulnerableLines : setPatchedLines;
+    setter((prev) => (prev.length === 1 ? prev : prev.filter((_, i) => i !== index)));
+  };
+
+  const updateLabFile = (index: number, key: keyof LabFile, value: string) => {
+    setLabFiles((prev) => prev.map((f, i) => (i === index ? { ...f, [key]: value } : f)));
+  };
+  const updateLabStep = (index: number, key: keyof LabStep, value: string) => {
+    setLabSteps((prev) =>
+      prev.map((s, i) =>
+        i === index ? { ...s, [key]: key === "stepNumber" ? Number(value) || 0 : value } : s
+      )
+    );
+  };
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setError(null);
+    setLoading(true);
+
+    try {
+      const tags = form.tags
+        .split(",")
+        .map((t) => t.trim())
+        .filter(Boolean);
+
+      const payload = {
+        slug: form.slug.trim(),
+        title: form.title.trim(),
+        cveId: form.cveId.trim(),
+        cweId: form.cweId.trim(),
+        severity: form.severity,
+        language: form.language.trim(),
+        category: form.category.trim(),
+        protocol: form.protocol.trim() || undefined,
+        targetPort: form.targetPort ? Number(form.targetPort) : undefined,
+        attackVector: form.attackVector.trim() || undefined,
+        tags,
+        summaryCause: form.summaryCause.trim(),
+        summaryEffect: form.summaryEffect.trim(),
+        summaryDefense: form.summaryDefense.trim(),
+        attackExample: form.attackExample.trim(),
+        defensePoint: form.defensePoint.trim(),
+        vulnerableLines: vulnerableLines.map((l) => ({
+          line: Number(l.line),
+          code: l.code,
+          highlight: l.highlight || undefined,
+          note: l.note?.trim() || undefined,
+        })),
+        patchedLines: patchedLines.map((l) => ({
+          line: Number(l.line),
+          code: l.code,
+          highlight: l.highlight || undefined,
+          note: l.note?.trim() || undefined,
+        })),
+        lab: includeLab
+          ? {
+              prerequisites: labPrerequisites.trim(),
+              patchVerification: labPatchVerification.trim(),
+              workspaceFiles: labFiles
+                .filter((f) => f.filename.trim() || f.content.trim())
+                .map((f) => ({ filename: f.filename.trim(), content: f.content })),
+              steps: labSteps
+                .filter((s) => s.title.trim() || s.commandOrAction.trim())
+                .map((s) => ({
+                  stepNumber: Number(s.stepNumber),
+                  title: s.title.trim(),
+                  commandOrAction: s.commandOrAction.trim(),
+                  expectedOutput: s.expectedOutput.trim(),
+                  checkPoint: s.checkPoint.trim(),
+                })),
+            }
+          : undefined,
+      };
+
+      const created = await createPattern(payload);
+      router.push(`/patterns/${created.slug}`);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "등록에 실패했습니다.";
+      setError(message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const inputClass =
+    "w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none";
+  const labelClass = "block space-y-1.5";
+  const labelTextClass = "text-xs font-semibold text-slate-700";
+
+  return (
+    <main className="min-h-screen bg-slate-50 text-slate-900">
+      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8 space-y-6">
+        <div className="flex items-center justify-between gap-3">
+          <Link href="/" className="text-sm font-semibold text-slate-700 hover:text-slate-950">
+            ← 목록으로 돌아가기
+          </Link>
+        </div>
+
+        <header className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+          <p className="inline-flex rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold text-white">
+            새 취약점 등록
+          </p>
+          <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900">
+            취약점 패턴 등록
+          </h1>
+          <p className="mt-1.5 text-sm text-slate-600">
+            백엔드 <code className="font-mono">POST /api/v1/patterns</code>로 등록합니다.
+          </p>
+        </header>
+
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
+            <h2 className="text-sm font-bold text-slate-900">기본 정보</h2>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <label className={labelClass}><span className={labelTextClass}>Slug *</span><input className={inputClass} required value={form.slug} onChange={(e) => setField("slug", e.target.value)} placeholder="python-sqli-example" /></label>
+              <label className={labelClass}><span className={labelTextClass}>Title *</span><input className={inputClass} required value={form.title} onChange={(e) => setField("title", e.target.value)} /></label>
+              <label className={labelClass}><span className={labelTextClass}>CVE ID *</span><input className={inputClass} required value={form.cveId} onChange={(e) => setField("cveId", e.target.value)} placeholder="CWE-89" /></label>
+              <label className={labelClass}><span className={labelTextClass}>CWE ID *</span><input className={inputClass} required value={form.cweId} onChange={(e) => setField("cweId", e.target.value)} placeholder="CWE-89" /></label>
+              <label className={labelClass}>
+                <span className={labelTextClass}>Severity *</span>
+                <select className={inputClass} value={form.severity} onChange={(e) => setField("severity", e.target.value)}>
+                  <option value="CRITICAL">CRITICAL</option>
+                  <option value="HIGH">HIGH</option>
+                  <option value="MEDIUM">MEDIUM</option>
+                  <option value="LOW">LOW</option>
+                </select>
+              </label>
+              <label className={labelClass}><span className={labelTextClass}>Language *</span><input className={inputClass} required value={form.language} onChange={(e) => setField("language", e.target.value)} placeholder="Python" /></label>
+              <label className={labelClass}><span className={labelTextClass}>Category *</span><input className={inputClass} required value={form.category} onChange={(e) => setField("category", e.target.value)} placeholder="SQL Injection" /></label>
+              <label className={labelClass}><span className={labelTextClass}>Tags (쉼표 구분)</span><input className={inputClass} value={form.tags} onChange={(e) => setField("tags", e.target.value)} placeholder="sqli, sqlite" /></label>
+              <label className={labelClass}><span className={labelTextClass}>Protocol</span><input className={inputClass} value={form.protocol} onChange={(e) => setField("protocol", e.target.value)} /></label>
+              <label className={labelClass}><span className={labelTextClass}>Target Port</span><input className={inputClass} type="number" value={form.targetPort} onChange={(e) => setField("targetPort", e.target.value)} /></label>
+            </div>
+            <label className={labelClass}><span className={labelTextClass}>Attack Vector</span><input className={inputClass} value={form.attackVector} onChange={(e) => setField("attackVector", e.target.value)} /></label>
+          </section>
+
+          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
+            <h2 className="text-sm font-bold text-slate-900">요약 / 방어</h2>
+            <label className={labelClass}><span className={labelTextClass}>Summary Cause *</span><textarea className={inputClass} required rows={2} value={form.summaryCause} onChange={(e) => setField("summaryCause", e.target.value)} /></label>
+            <label className={labelClass}><span className={labelTextClass}>Summary Effect *</span><textarea className={inputClass} required rows={2} value={form.summaryEffect} onChange={(e) => setField("summaryEffect", e.target.value)} /></label>
+            <label className={labelClass}><span className={labelTextClass}>Summary Defense *</span><textarea className={inputClass} required rows={2} value={form.summaryDefense} onChange={(e) => setField("summaryDefense", e.target.value)} /></label>
+            <label className={labelClass}><span className={labelTextClass}>Attack Example *</span><textarea className={inputClass} required rows={2} value={form.attackExample} onChange={(e) => setField("attackExample", e.target.value)} /></label>
+            <label className={labelClass}><span className={labelTextClass}>Defense Point *</span><textarea className={inputClass} required rows={2} value={form.defensePoint} onChange={(e) => setField("defensePoint", e.target.value)} /></label>
+          </section>
+
+          {(["vuln", "patch"] as const).map((kind) => {
+            const lines = kind === "vuln" ? vulnerableLines : patchedLines;
+            const title = kind === "vuln" ? "Vulnerable Lines *" : "Patched Lines *";
+            return (
+              <section key={kind} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-sm font-bold text-slate-900">{title}</h2>
+                  <button type="button" onClick={() => addCodeLine(kind)} className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100">줄 추가</button>
+                </div>
+                {lines.map((line, idx) => (
+                  <div key={idx} className="rounded-xl border border-slate-200 p-4 space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-slate-600">Line {idx + 1}</span>
+                      {lines.length > 1 && <button type="button" onClick={() => removeCodeLine(kind, idx)} className="text-xs text-rose-600 hover:underline">삭제</button>}
+                    </div>
+                    <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
+                      <label className={labelClass}><span className={labelTextClass}>line</span><input className={inputClass} type="number" value={line.line} onChange={(e) => updateCodeLine(kind, idx, "line", e.target.value)} /></label>
+                      <label className={`${labelClass} md:col-span-3`}><span className={labelTextClass}>highlight</span>
+                        <select className={inputClass} value={line.highlight ?? ""} onChange={(e) => updateCodeLine(kind, idx, "highlight", e.target.value)}>
+                          <option value="">(none)</option>
+                          <option value="vuln">vuln</option>
+                          <option value="patch">patch</option>
+                        </select>
+                      </label>
+                    </div>
+                    <label className={labelClass}><span className={labelTextClass}>code</span><textarea className={`${inputClass} font-mono`} rows={2} value={line.code} onChange={(e) => updateCodeLine(kind, idx, "code", e.target.value)} /></label>
+                    <label className={labelClass}><span className={labelTextClass}>note</span><input className={inputClass} value={line.note ?? ""} onChange={(e) => updateCodeLine(kind, idx, "note", e.target.value)} /></label>
+                  </div>
+                ))}
+              </section>
+            );
+          })}
+
+          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-bold text-slate-900">Lab (선택)</h2>
+              <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700">
+                <input type="checkbox" checked={includeLab} onChange={(e) => setIncludeLab(e.target.checked)} />
+                Lab 포함
+              </label>
+            </div>
+            {includeLab && (
+              <div className="space-y-4">
+                <label className={labelClass}><span className={labelTextClass}>Prerequisites</span><textarea className={inputClass} rows={2} value={labPrerequisites} onChange={(e) => setLabPrerequisites(e.target.value)} /></label>
+                <label className={labelClass}><span className={labelTextClass}>Patch Verification</span><textarea className={inputClass} rows={2} value={labPatchVerification} onChange={(e) => setLabPatchVerification(e.target.value)} /></label>
+
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between"><span className={labelTextClass}>Workspace Files</span><button type="button" onClick={() => setLabFiles((p) => [...p, emptyLabFile()])} className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100">파일 추가</button></div>
+                  {labFiles.map((f, idx) => (
+                    <div key={idx} className="rounded-xl border border-slate-200 p-4 space-y-2">
+                      <input className={inputClass} placeholder="filename" value={f.filename} onChange={(e) => updateLabFile(idx, "filename", e.target.value)} />
+                      <textarea className={`${inputClass} font-mono`} rows={4} placeholder="content" value={f.content} onChange={(e) => updateLabFile(idx, "content", e.target.value)} />
+                    </div>
+                  ))}
+                </div>
+
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between"><span className={labelTextClass}>Steps</span><button type="button" onClick={() => setLabSteps((p) => [...p, emptyLabStep(p.length + 1)])} className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100">스텝 추가</button></div>
+                  {labSteps.map((s, idx) => (
+                    <div key={idx} className="rounded-xl border border-slate-200 p-4 space-y-2">
+                      <div className="grid grid-cols-1 gap-2 md:grid-cols-4">
+                        <input className={inputClass} type="number" value={s.stepNumber} onChange={(e) => updateLabStep(idx, "stepNumber", e.target.value)} placeholder="step" />
+                        <input className={`${inputClass} md:col-span-3`} value={s.title} onChange={(e) => updateLabStep(idx, "title", e.target.value)} placeholder="title" />
+                      </div>
+                      <input className={inputClass} value={s.commandOrAction} onChange={(e) => updateLabStep(idx, "commandOrAction", e.target.value)} placeholder="commandOrAction" />
+                      <input className={inputClass} value={s.expectedOutput} onChange={(e) => updateLabStep(idx, "expectedOutput", e.target.value)} placeholder="expectedOutput" />
+                      <input className={inputClass} value={s.checkPoint} onChange={(e) => updateLabStep(idx, "checkPoint", e.target.value)} placeholder="checkPoint" />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </section>
+
+          {error && <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{error}</div>}
+
+          <div className="flex items-center gap-3">
+            <button type="submit" disabled={loading} className="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60">
+              {loading ? "등록 중..." : "취약점 등록"}
+            </button>
+            <Link href="/" className="rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100">
+              취소
+            </Link>
+          </div>
+        </form>
+      </div>
+    </main>
+  );
+}

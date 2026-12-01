@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { fetchPatterns, VulnerabilityPattern } from "@/lib/patterns";
 import { formatKstDate } from "@/lib/dateFormat";
+import { useAuth } from "@/components/AuthProvider";
 
 function ZeroDayNetShieldLogo() {
   return (
@@ -67,6 +68,7 @@ function getMatchedSnippet(pattern: VulnerabilityPattern, query: string): string
 }
 
 export default function ZeroDayNetHomePage() {
+  const { user, ready, logout } = useAuth();
   const [patterns, setPatterns] = useState<VulnerabilityPattern[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -147,9 +149,40 @@ export default function ZeroDayNetHomePage() {
           <Link href="/" className="focus:outline-none">
             <ZeroDayNetShieldLogo />
           </Link>
-          <span className="text-xs font-semibold text-slate-500">
-            Zero-Infra CVE &amp; Patch Patterns
-          </span>
+          <div className="flex items-center gap-3 text-xs font-semibold">
+            <span className="hidden sm:inline text-slate-500">
+              Zero-Infra CVE &amp; Patch Patterns
+            </span>
+            {ready && user ? (
+              <>
+                <span className="rounded-full bg-slate-100 px-3 py-1 text-slate-700">
+                  {user.name}
+                </span>
+                <button
+                  type="button"
+                  onClick={logout}
+                  className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-slate-700 hover:bg-slate-100"
+                >
+                  로그아웃
+                </button>
+              </>
+            ) : ready ? (
+              <>
+                <Link
+                  href="/signup"
+                  className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-slate-700 hover:bg-slate-100"
+                >
+                  회원가입
+                </Link>
+                <Link
+                  href="/login"
+                  className="rounded-lg bg-slate-900 px-3 py-1.5 text-white hover:bg-slate-800"
+                >
+                  로그인
+                </Link>
+              </>
+            ) : null}
+          </div>
         </div>
       </nav>
 
@@ -161,9 +194,17 @@ export default function ZeroDayNetHomePage() {
               <span className="inline-flex items-center rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold text-white">
                 제로데이넷(ZeroDayNet) · 취약 코드 &amp; 방어 패턴 탐색기
               </span>
-              <span className="text-xs text-slate-500">
-                총 {patterns.length}개 패턴 등록됨
-              </span>
+              <div className="flex items-center gap-3">
+                <span className="text-xs text-slate-500">
+                  총 {patterns.length}개 패턴 등록됨
+                </span>
+                <Link
+                  href="/patterns/new"
+                  className="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700"
+                >
+                  새 취약점 등록
+                </Link>
+              </div>
             </div>
             <h1 className="mt-3 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
               왜 취약한 코드가 뚫리는지, 어떻게 고쳐야 하는지 한눈에 찾으세요

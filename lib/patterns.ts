@@ -71,3 +71,18 @@ export async function fetchPatternBySlug(slug: string): Promise<VulnerabilityPat
   });
   return parseJsonResponse<VulnerabilityPattern>(response);
 }
+
+export async function createPattern(
+  payload: Omit<VulnerabilityPattern, "updatedAtUtc"> & { updatedAtUtc?: string }
+): Promise<VulnerabilityPattern> {
+  const response = await fetch(`${API_BASE_URL}/api/v1/patterns`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!response.ok) {
+    const data = await response.json().catch(() => null);
+    throw new Error(data?.message || `API 요청 실패: ${response.status} ${response.statusText}`);
+  }
+  return (await response.json()) as VulnerabilityPattern;
+}

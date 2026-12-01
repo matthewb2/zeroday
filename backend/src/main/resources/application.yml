@@ -25,3 +25,9 @@ spring:
       mode: never
   jackson:
     time-zone: UTC
+
+jwt:
+  secret: ${JWT_SECRET:zerodaynet-dev-jwt-secret-key-change-this-in-production-2026}
+  issuer: ${JWT_ISSUER:FESP01}
+  access-token-expiration: ${JWT_ACCESS_EXPIRATION:1d}
+  refresh-token-expiration: ${JWT_REFRESH_EXPIRATION:30d}
