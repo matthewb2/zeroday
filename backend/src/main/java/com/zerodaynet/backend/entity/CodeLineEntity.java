@@ -26,10 +26,10 @@ public class CodeLineEntity {
     @Column(nullable = false, length = 16)
     private CodeVariant variant;
 
-    @Column(name = "line_number", nullable = false)
+    @Column(name = "line_number")
     private Integer lineNumber;
 
-    @Column(name = "code_text", nullable = false, columnDefinition = "TEXT")
+    @Column(name = "code_text", columnDefinition = "TEXT")
     private String codeText;
 
     @Column(length = 16)

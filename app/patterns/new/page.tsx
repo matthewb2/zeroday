@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { createPattern, CodeLine, LabFile, LabStep } from "@/lib/patterns";
+import { createPattern, ApiError, CodeLine, LabFile, LabStep } from "@/lib/patterns";
 
 type Severity = "CRITICAL" | "HIGH" | "MEDIUM" | "LOW";
 
@@ -21,6 +21,7 @@ export default function NewPatternPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   const [form, setForm] = useState({
     slug: "",
@@ -101,6 +102,7 @@ export default function NewPatternPage() {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(null);
+    setFieldErrors({});
     setLoading(true);
 
     try {
@@ -162,6 +164,13 @@ export default function NewPatternPage() {
       router.push(`/patterns/${created.slug}`);
     } catch (err) {
       const message = err instanceof Error ? err.message : "등록에 실패했습니다.";
+      if (err instanceof ApiError && err.fieldErrors) {
+        const mapped: Record<string, string> = {};
+        for (const [key, val] of Object.entries(err.fieldErrors)) {
+          mapped[key] = val?.msg || "잘못된 입력값입니다.";
+        }
+        setFieldErrors(mapped);
+      }
       setError(message);
     } finally {
       setLoading(false);
@@ -198,12 +207,12 @@ export default function NewPatternPage() {
           <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
             <h2 className="text-sm font-bold text-slate-900">기본 정보</h2>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <label className={labelClass}><span className={labelTextClass}>Slug *</span><input className={inputClass} required value={form.slug} onChange={(e) => setField("slug", e.target.value)} placeholder="python-sqli-example" /></label>
-              <label className={labelClass}><span className={labelTextClass}>Title *</span><input className={inputClass} required value={form.title} onChange={(e) => setField("title", e.target.value)} /></label>
-              <label className={labelClass}><span className={labelTextClass}>CVE ID *</span><input className={inputClass} required value={form.cveId} onChange={(e) => setField("cveId", e.target.value)} placeholder="CWE-89" /></label>
-              <label className={labelClass}><span className={labelTextClass}>CWE ID *</span><input className={inputClass} required value={form.cweId} onChange={(e) => setField("cweId", e.target.value)} placeholder="CWE-89" /></label>
+              <label className={labelClass}><span className={labelTextClass}>Slug</span><input className={inputClass} value={form.slug} onChange={(e) => setField("slug", e.target.value)} placeholder="python-sqli-example" /></label>
+              <label className={labelClass}><span className={labelTextClass}>Title</span><input className={inputClass} value={form.title} onChange={(e) => setField("title", e.target.value)} /></label>
+              <label className={labelClass}><span className={labelTextClass}>CVE ID</span><input className={inputClass} value={form.cveId} onChange={(e) => setField("cveId", e.target.value)} placeholder="CWE-89" /></label>
+              <label className={labelClass}><span className={labelTextClass}>CWE ID</span><input className={inputClass} value={form.cweId} onChange={(e) => setField("cweId", e.target.value)} placeholder="CWE-89" /></label>
               <label className={labelClass}>
-                <span className={labelTextClass}>Severity *</span>
+                <span className={labelTextClass}>Severity</span>
                 <select className={inputClass} value={form.severity} onChange={(e) => setField("severity", e.target.value)}>
                   <option value="CRITICAL">CRITICAL</option>
                   <option value="HIGH">HIGH</option>
@@ -211,8 +220,8 @@ export default function NewPatternPage() {
                   <option value="LOW">LOW</option>
                 </select>
               </label>
-              <label className={labelClass}><span className={labelTextClass}>Language *</span><input className={inputClass} required value={form.language} onChange={(e) => setField("language", e.target.value)} placeholder="Python" /></label>
-              <label className={labelClass}><span className={labelTextClass}>Category *</span><input className={inputClass} required value={form.category} onChange={(e) => setField("category", e.target.value)} placeholder="SQL Injection" /></label>
+              <label className={labelClass}><span className={labelTextClass}>Language</span><input className={inputClass} value={form.language} onChange={(e) => setField("language", e.target.value)} placeholder="Python" /></label>
+              <label className={labelClass}><span className={labelTextClass}>Category</span><input className={inputClass} value={form.category} onChange={(e) => setField("category", e.target.value)} placeholder="SQL Injection" /></label>
               <label className={labelClass}><span className={labelTextClass}>Tags (쉼표 구분)</span><input className={inputClass} value={form.tags} onChange={(e) => setField("tags", e.target.value)} placeholder="sqli, sqlite" /></label>
               <label className={labelClass}><span className={labelTextClass}>Protocol</span><input className={inputClass} value={form.protocol} onChange={(e) => setField("protocol", e.target.value)} /></label>
               <label className={labelClass}><span className={labelTextClass}>Target Port</span><input className={inputClass} type="number" value={form.targetPort} onChange={(e) => setField("targetPort", e.target.value)} /></label>
@@ -222,16 +231,20 @@ export default function NewPatternPage() {
 
           <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
             <h2 className="text-sm font-bold text-slate-900">요약 / 방어</h2>
-            <label className={labelClass}><span className={labelTextClass}>Summary Cause *</span><textarea className={inputClass} required rows={2} value={form.summaryCause} onChange={(e) => setField("summaryCause", e.target.value)} /></label>
-            <label className={labelClass}><span className={labelTextClass}>Summary Effect *</span><textarea className={inputClass} required rows={2} value={form.summaryEffect} onChange={(e) => setField("summaryEffect", e.target.value)} /></label>
-            <label className={labelClass}><span className={labelTextClass}>Summary Defense *</span><textarea className={inputClass} required rows={2} value={form.summaryDefense} onChange={(e) => setField("summaryDefense", e.target.value)} /></label>
-            <label className={labelClass}><span className={labelTextClass}>Attack Example *</span><textarea className={inputClass} required rows={2} value={form.attackExample} onChange={(e) => setField("attackExample", e.target.value)} /></label>
-            <label className={labelClass}><span className={labelTextClass}>Defense Point *</span><textarea className={inputClass} required rows={2} value={form.defensePoint} onChange={(e) => setField("defensePoint", e.target.value)} /></label>
+            <label className={labelClass}>
+              <span className={labelTextClass}>Summary Cause *</span>
+              <textarea className={`${inputClass} ${fieldErrors.summaryCause ? "border-rose-400 bg-rose-50" : ""}`} required rows={2} value={form.summaryCause} onChange={(e) => setField("summaryCause", e.target.value)} />
+              {fieldErrors.summaryCause && <span className="text-xs text-rose-700">{fieldErrors.summaryCause}</span>}
+            </label>
+            <label className={labelClass}><span className={labelTextClass}>Summary Effect</span><textarea className={inputClass} rows={2} value={form.summaryEffect} onChange={(e) => setField("summaryEffect", e.target.value)} /></label>
+            <label className={labelClass}><span className={labelTextClass}>Summary Defense</span><textarea className={inputClass} rows={2} value={form.summaryDefense} onChange={(e) => setField("summaryDefense", e.target.value)} /></label>
+            <label className={labelClass}><span className={labelTextClass}>Attack Example</span><textarea className={inputClass} rows={2} value={form.attackExample} onChange={(e) => setField("attackExample", e.target.value)} /></label>
+            <label className={labelClass}><span className={labelTextClass}>Defense Point</span><textarea className={inputClass} rows={2} value={form.defensePoint} onChange={(e) => setField("defensePoint", e.target.value)} /></label>
           </section>
 
           {(["vuln", "patch"] as const).map((kind) => {
             const lines = kind === "vuln" ? vulnerableLines : patchedLines;
-            const title = kind === "vuln" ? "Vulnerable Lines *" : "Patched Lines *";
+            const title = kind === "vuln" ? "Vulnerable Lines" : "Patched Lines";
             return (
               <section key={kind} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
                 <div className="flex items-center justify-between">
@@ -303,7 +316,20 @@ export default function NewPatternPage() {
             )}
           </section>
 
-          {error && <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{error}</div>}
+          {error && (
+            <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 space-y-1">
+              <p className="font-semibold">{error}</p>
+              {Object.keys(fieldErrors).length > 0 && (
+                <ul className="list-disc pl-5 space-y-0.5">
+                  {Object.entries(fieldErrors).map(([field, msg]) => (
+                    <li key={field}>
+                      <span className="font-mono">{field}</span>: {msg}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
 
           <div className="flex items-center gap-3">
             <button type="submit" disabled={loading} className="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60">

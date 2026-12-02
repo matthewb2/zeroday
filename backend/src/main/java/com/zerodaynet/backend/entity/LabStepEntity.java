@@ -19,19 +19,19 @@ public class LabStepEntity {
     @JoinColumn(name = "lab_id", nullable = false)
     private VulnerabilityLabEntity lab;
 
-    @Column(name = "step_number", nullable = false)
+    @Column(name = "step_number")
     private Integer stepNumber;
 
-    @Column(nullable = false, length = 160)
+    @Column(length = 160)
     private String title;
 
-    @Column(name = "command_or_action", nullable = false, columnDefinition = "TEXT")
+    @Column(name = "command_or_action", columnDefinition = "TEXT")
     private String commandOrAction;
 
-    @Column(name = "expected_output", nullable = false, columnDefinition = "TEXT")
+    @Column(name = "expected_output", columnDefinition = "TEXT")
     private String expectedOutput;
 
-    @Column(name = "check_point", nullable = false, columnDefinition = "TEXT")
+    @Column(name = "check_point", columnDefinition = "TEXT")
     private String checkPoint;
 
     public Long getId() {

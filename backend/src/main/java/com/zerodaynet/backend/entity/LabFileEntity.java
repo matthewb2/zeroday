@@ -17,10 +17,10 @@ public class LabFileEntity {
     @Column(name = "sort_order", nullable = false)
     private Integer sortOrder = 0;
 
-    @Column(nullable = false, length = 160)
+    @Column(length = 160)
     private String filename;
 
-    @Column(nullable = false, columnDefinition = "TEXT")
+    @Column(columnDefinition = "TEXT")
     private String content;
 
     public Long getId() {

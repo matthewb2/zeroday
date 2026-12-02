@@ -72,6 +72,17 @@ export async function fetchPatternBySlug(slug: string): Promise<VulnerabilityPat
   return parseJsonResponse<VulnerabilityPattern>(response);
 }
 
+export type FieldErrors = Record<string, { msg?: string; value?: unknown; type?: string; location?: string }>;
+
+export class ApiError extends Error {
+  fieldErrors?: FieldErrors;
+  constructor(message: string, fieldErrors?: FieldErrors) {
+    super(message);
+    this.name = "ApiError";
+    this.fieldErrors = fieldErrors;
+  }
+}
+
 export async function createPattern(
   payload: Omit<VulnerabilityPattern, "updatedAtUtc"> & { updatedAtUtc?: string }
 ): Promise<VulnerabilityPattern> {
@@ -82,7 +93,29 @@ export async function createPattern(
   });
   if (!response.ok) {
     const data = await response.json().catch(() => null);
-    throw new Error(data?.message || `API 요청 실패: ${response.status} ${response.statusText}`);
+    throw new ApiError(
+      data?.message || `API 요청 실패: ${response.status} ${response.statusText}`,
+      data?.errors
+    );
+  }
+  return (await response.json()) as VulnerabilityPattern;
+}
+
+export async function updatePattern(
+  slug: string,
+  payload: Omit<VulnerabilityPattern, "updatedAtUtc"> & { updatedAtUtc?: string }
+): Promise<VulnerabilityPattern> {
+  const response = await fetch(`${API_BASE_URL}/api/v1/patterns/${encodeURIComponent(slug)}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!response.ok) {
+    const data = await response.json().catch(() => null);
+    throw new ApiError(
+      data?.message || `API 요청 실패: ${response.status} ${response.statusText}`,
+      data?.errors
+    );
   }
   return (await response.json()) as VulnerabilityPattern;
 }

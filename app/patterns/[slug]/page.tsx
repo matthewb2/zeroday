@@ -185,40 +185,48 @@ export default function PatternDetailPage() {
             ← 패턴 검색 목록으로 돌아가기
           </Link>
 
-          <div className="inline-flex rounded-lg border border-slate-300 bg-white p-1 shadow-xs">
-            <button
-              type="button"
-              onClick={() => setViewMode("split")}
-              className={`rounded-md px-3 py-1.5 text-xs font-semibold ${
-                viewMode === "split"
-                  ? "bg-slate-900 text-white"
-                  : "text-slate-600 hover:bg-slate-100"
-              }`}
+          <div className="flex items-center gap-2">
+            <Link
+              href={`/patterns/${slug}/edit`}
+              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
             >
-              나란히 비교
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode("vuln")}
-              className={`rounded-md px-3 py-1.5 text-xs font-semibold ${
-                viewMode === "vuln"
-                  ? "bg-rose-600 text-white"
-                  : "text-slate-600 hover:bg-slate-100"
-              }`}
-            >
-              취약 코드만
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode("patched")}
-              className={`rounded-md px-3 py-1.5 text-xs font-semibold ${
-                viewMode === "patched"
-                  ? "bg-emerald-600 text-white"
-                  : "text-slate-600 hover:bg-slate-100"
-              }`}
-            >
-              방어 코드만
-            </button>
+              수정하기
+            </Link>
+            <div className="inline-flex rounded-lg border border-slate-300 bg-white p-1 shadow-xs">
+              <button
+                type="button"
+                onClick={() => setViewMode("split")}
+                className={`rounded-md px-3 py-1.5 text-xs font-semibold ${
+                  viewMode === "split"
+                    ? "bg-slate-900 text-white"
+                    : "text-slate-600 hover:bg-slate-100"
+                }`}
+              >
+                나란히 비교
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("vuln")}
+                className={`rounded-md px-3 py-1.5 text-xs font-semibold ${
+                  viewMode === "vuln"
+                    ? "bg-rose-600 text-white"
+                    : "text-slate-600 hover:bg-slate-100"
+                }`}
+              >
+                취약 코드만
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("patched")}
+                className={`rounded-md px-3 py-1.5 text-xs font-semibold ${
+                  viewMode === "patched"
+                    ? "bg-emerald-600 text-white"
+                    : "text-slate-600 hover:bg-slate-100"
+                }`}
+              >
+                방어 코드만
+              </button>
+            </div>
           </div>
         </div>
 
