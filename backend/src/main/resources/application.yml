@@ -25,6 +25,13 @@ spring:
       mode: never
   jackson:
     time-zone: UTC
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 50MB
+
+app:
+  upload-dir: ${UPLOAD_DIR:uploads}
 
 jwt:
   secret: ${JWT_SECRET:zerodaynet-dev-jwt-secret-key-change-this-in-production-2026}

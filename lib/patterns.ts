@@ -18,11 +18,17 @@ export interface LabStep {
   checkPoint: string;
 }
 
+export interface LabScreenshot {
+  name: string;
+  path: string;
+}
+
 export interface VulnerabilityLab {
   prerequisites: string;
   workspaceFiles: LabFile[];
   steps: LabStep[];
   patchVerification: string;
+  screenshots?: LabScreenshot[];
 }
 
 export interface VulnerabilityPattern {
@@ -118,4 +124,21 @@ export async function updatePattern(
     );
   }
   return (await response.json()) as VulnerabilityPattern;
+}
+
+export async function uploadFiles(files: File[]): Promise<LabScreenshot[]> {
+  const formData = new FormData();
+  files.forEach((file) => formData.append("attach", file));
+
+  const response = await fetch(`${API_BASE_URL}/files/`, {
+    method: "POST",
+    body: formData,
+  });
+
+  const data = await response.json().catch(() => null);
+  if (!response.ok || !data?.ok) {
+    throw new Error(data?.message || `파일 업로드 실패: ${response.status} ${response.statusText}`);
+  }
+
+  return (data.item ?? []) as LabScreenshot[];
 }

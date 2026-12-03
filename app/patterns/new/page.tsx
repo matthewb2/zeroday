@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { createPattern, ApiError, CodeLine, LabFile, LabStep } from "@/lib/patterns";
+import { createPattern, uploadFiles, ApiError, CodeLine, LabFile, LabStep, LabScreenshot } from "@/lib/patterns";
 
 type Severity = "CRITICAL" | "HIGH" | "MEDIUM" | "LOW";
 
@@ -50,6 +50,8 @@ export default function NewPatternPage() {
   const [labPatchVerification, setLabPatchVerification] = useState("");
   const [labFiles, setLabFiles] = useState<LabFile[]>([emptyLabFile()]);
   const [labSteps, setLabSteps] = useState<LabStep[]>([emptyLabStep(1)]);
+  const [labScreenshots, setLabScreenshots] = useState<LabScreenshot[]>([]);
+  const [uploadingScreenshots, setUploadingScreenshots] = useState(false);
 
   const setField = (key: keyof typeof form, value: string) =>
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -97,6 +99,26 @@ export default function NewPatternPage() {
         i === index ? { ...s, [key]: key === "stepNumber" ? Number(value) || 0 : value } : s
       )
     );
+  };
+
+  const handleScreenshotUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files ?? []);
+    if (files.length === 0) return;
+    setError(null);
+    setUploadingScreenshots(true);
+    try {
+      const uploaded = await uploadFiles(files);
+      setLabScreenshots((prev) => [...prev, ...uploaded]);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "스크린샷 업로드에 실패했습니다.");
+    } finally {
+      setUploadingScreenshots(false);
+      e.target.value = "";
+    }
+  };
+
+  const removeScreenshot = (index: number) => {
+    setLabScreenshots((prev) => prev.filter((_, i) => i !== index));
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -156,6 +178,7 @@ export default function NewPatternPage() {
                   expectedOutput: s.expectedOutput.trim(),
                   checkPoint: s.checkPoint.trim(),
                 })),
+              screenshots: labScreenshots.map((s) => ({ name: s.name, path: s.path })),
             }
           : undefined,
       };
@@ -287,6 +310,38 @@ export default function NewPatternPage() {
               <div className="space-y-4">
                 <label className={labelClass}><span className={labelTextClass}>Prerequisites</span><textarea className={inputClass} rows={2} value={labPrerequisites} onChange={(e) => setLabPrerequisites(e.target.value)} /></label>
                 <label className={labelClass}><span className={labelTextClass}>Patch Verification</span><textarea className={inputClass} rows={2} value={labPatchVerification} onChange={(e) => setLabPatchVerification(e.target.value)} /></label>
+
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className={labelTextClass}>Screenshots</span>
+                    <label className={`rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 ${uploadingScreenshots ? "opacity-60 cursor-not-allowed" : "cursor-pointer"}`}>
+                      {uploadingScreenshots ? "업로드 중..." : "이미지 첨부"}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        multiple
+                        className="hidden"
+                        disabled={uploadingScreenshots}
+                        onChange={handleScreenshotUpload}
+                      />
+                    </label>
+                  </div>
+                  {labScreenshots.length > 0 ? (
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      {labScreenshots.map((s, idx) => (
+                        <div key={`${s.path}-${idx}`} className="rounded-xl border border-slate-200 p-3 space-y-2">
+                          <img src={s.path} alt={s.name} className="max-h-48 w-full rounded-lg object-contain bg-slate-50" />
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="truncate text-xs text-slate-600" title={s.name}>{s.name}</span>
+                            <button type="button" onClick={() => removeScreenshot(idx)} className="shrink-0 text-xs text-rose-600 hover:underline">삭제</button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-xs text-slate-500">첨부된 스크린샷이 없습니다.</p>
+                  )}
+                </div>
 
                 <div className="space-y-3">
                   <div className="flex items-center justify-between"><span className={labelTextClass}>Workspace Files</span><button type="button" onClick={() => setLabFiles((p) => [...p, emptyLabFile()])} className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100">파일 추가</button></div>

@@ -102,6 +102,28 @@ export function LocalTutorialSection({ lab }: { lab: VulnerabilityLab }) {
         </ol>
       </div>
 
+      {/* 스크린샷 */}
+      {lab.screenshots && lab.screenshots.length > 0 && (
+        <div className="space-y-3">
+          <h3 className="text-sm font-bold text-slate-900">스크린샷</h3>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {lab.screenshots.map((s, idx) => (
+              <figure key={`${s.path}-${idx}`} className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
+                <img
+                  src={s.path}
+                  alt={s.name}
+                  className="max-h-80 w-full rounded-lg object-contain bg-white"
+                  loading="lazy"
+                />
+                <figcaption className="truncate text-xs text-slate-600" title={s.name}>
+                  {s.name}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* 최종 방어 검증 기준 */}
       <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 text-xs text-emerald-950">
         <p className="font-bold text-emerald-800">방어 완료 검증 기준</p>
