@@ -226,3 +226,29 @@ export async function loginWithGoogle(credential: string): Promise<AuthState> {
   await signupOAuth(claims);
   return await loginWithProviderAccountId(providerAccountId);
 }
+
+async function postAuth(path: string, body: unknown): Promise<any> {
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const data = await response.json().catch(() => null);
+  if (!response.ok || !data?.ok) {
+    throw new Error(data?.message || "요청 처리에 실패했습니다.");
+  }
+  return data;
+}
+
+export async function sendPasswordResetCode(email: string): Promise<void> {
+  await postAuth("/auth/email/send", { email, type: "reset_password" });
+}
+
+export async function verifyPasswordResetCode(email: string, code: string): Promise<{ resetToken?: string }> {
+  const data = await postAuth("/auth/email/verify", { email, code, type: "reset_password" });
+  return { resetToken: data.resetToken };
+}
+
+export async function resetPassword(email: string, resetToken: string, newPassword: string): Promise<void> {
+  await postAuth("/auth/password/reset", { email, resetToken, newPassword });
+}

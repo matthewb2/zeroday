@@ -1,18 +1,21 @@
 package com.zerodaynet.backend.controller;
 
+import com.zerodaynet.backend.dto.EmailCodeSendRequest;
+import com.zerodaynet.backend.dto.EmailCodeVerifyRequest;
+import com.zerodaynet.backend.dto.PasswordResetRequest;
 import com.zerodaynet.backend.dto.TokenResponse;
 import com.zerodaynet.backend.entity.UserEntity;
 import com.zerodaynet.backend.repository.UserRepository;
+import com.zerodaynet.backend.service.EmailVerificationService;
 import com.zerodaynet.backend.service.TokenService;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestHeader;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -23,10 +26,19 @@ public class AuthController {
 
     private final TokenService tokenService;
     private final UserRepository userRepository;
+    private final EmailVerificationService emailVerificationService;
+    private final PasswordEncoder passwordEncoder;
 
-    public AuthController(TokenService tokenService, UserRepository userRepository) {
+    public AuthController(
+            TokenService tokenService,
+            UserRepository userRepository,
+            EmailVerificationService emailVerificationService,
+            PasswordEncoder passwordEncoder
+    ) {
         this.tokenService = tokenService;
         this.userRepository = userRepository;
+        this.emailVerificationService = emailVerificationService;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @GetMapping("/refresh")
@@ -68,6 +80,109 @@ public class AuthController {
         }
     }
 
+    @PostMapping("/email/send")
+    public ResponseEntity<Map<String, Object>> sendEmailCode(@Valid @RequestBody EmailCodeSendRequest request) {
+        EmailVerificationService.Purpose purpose = parsePurpose(request.type());
+        if (purpose == null) {
+            return badRequest("인증 유형이 올바르지 않습니다.");
+        }
+
+        String email = request.email().trim().toLowerCase();
+        UserEntity user = userRepository.findByEmail(email).orElse(null);
+        if (user == null) {
+            return notFound("해당 이메일로 가입된 계정을 찾을 수 없습니다.");
+        }
+
+        try {
+            emailVerificationService.sendCode(email, purpose);
+        } catch (Exception e) {
+            Map<String, Object> body = new LinkedHashMap<>();
+            body.put("ok", 0);
+            body.put("message", "인증 메일 발송에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(body);
+        }
+
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("ok", 1);
+        body.put("message", "인증 코드를 이메일로 발송했습니다.");
+        return ResponseEntity.ok(body);
+    }
+
+    @PostMapping("/email/verify")
+    public ResponseEntity<Map<String, Object>> verifyEmailCode(@Valid @RequestBody EmailCodeVerifyRequest request) {
+        EmailVerificationService.Purpose purpose = parsePurpose(request.type());
+        if (purpose == null) {
+            return badRequest("인증 유형이 올바르지 않습니다.");
+        }
+
+        String email = request.email().trim().toLowerCase();
+        EmailVerificationService.VerificationResult result =
+                emailVerificationService.verifyCode(email, request.code().trim(), purpose);
+
+        if (!result.success()) {
+            Map<String, Object> body = new LinkedHashMap<>();
+            body.put("ok", 0);
+            body.put("message", result.message());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
+        }
+
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("ok", 1);
+        body.put("message", "이메일 인증이 완료되었습니다.");
+
+        if (purpose == EmailVerificationService.Purpose.FIND_ID) {
+            UserEntity user = userRepository.findByEmail(email).orElse(null);
+            if (user == null) {
+                return notFound("해당 이메일로 가입된 계정을 찾을 수 없습니다.");
+            }
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("email", user.getEmail());
+            item.put("name", user.getName());
+            item.put("type", user.getType());
+            item.put("loginType", user.getLoginType());
+            item.put("createdAt", user.getCreatedAt());
+            body.put("item", item);
+        } else {
+            body.put("resetToken", result.resetToken());
+        }
+
+        return ResponseEntity.ok(body);
+    }
+
+    @PostMapping("/password/reset")
+    public ResponseEntity<Map<String, Object>> resetPassword(@Valid @RequestBody PasswordResetRequest request) {
+        String email = request.email().trim().toLowerCase();
+        boolean ok = emailVerificationService.consumeResetToken(email, request.resetToken());
+        if (!ok) {
+            Map<String, Object> body = new LinkedHashMap<>();
+            body.put("ok", 0);
+            body.put("message", "재설정 토큰이 유효하지 않거나 만료되었습니다.");
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
+        }
+
+        UserEntity user = userRepository.findByEmail(email).orElse(null);
+        if (user == null) {
+            return notFound("해당 이메일로 가입된 계정을 찾을 수 없습니다.");
+        }
+
+        user.setPassword(passwordEncoder.encode(request.newPassword()));
+        userRepository.save(user);
+
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("ok", 1);
+        body.put("message", "비밀번호가 재설정되었습니다.");
+        return ResponseEntity.ok(body);
+    }
+
+    private EmailVerificationService.Purpose parsePurpose(String type) {
+        if (type == null) return null;
+        return switch (type.trim().toLowerCase()) {
+            case "find_id", "find-id", "findid" -> EmailVerificationService.Purpose.FIND_ID;
+            case "reset_password", "reset-password", "resetpassword" -> EmailVerificationService.Purpose.RESET_PASSWORD;
+            default -> null;
+        };
+    }
+
     private String extractBearerToken(String authorization) {
         if (authorization == null) return null;
         String value = authorization.trim();
@@ -92,5 +207,19 @@ public class AuthController {
         body.put("message", message);
         body.put("errorName", errorName);
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(body);
+    }
+
+    private ResponseEntity<Map<String, Object>> badRequest(String message) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("ok", 0);
+        body.put("message", message);
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
+    }
+
+    private ResponseEntity<Map<String, Object>> notFound(String message) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("ok", 0);
+        body.put("message", message);
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
     }
 }
