@@ -48,6 +48,7 @@ public class UserService {
         user.setPhone(request.phone());
         user.setAddress(request.address());
         user.setType(request.type());
+        user.setLoginType("email");
         user.setImage(request.image());
         user.setExtra(request.extra());
 
@@ -65,6 +66,69 @@ public class UserService {
         );
 
         return new UserSignupResponse(1, item);
+    }
+
+    @Transactional
+    public UserSignupResponse signupOAuth(UserOAuthSignupRequest request) {
+        String type = request.type() == null ? "" : request.type().trim();
+        if (!type.equals("user") && !type.equals("seller")) {
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "회원 구분은 user 또는 seller여야 합니다.");
+        }
+
+        String providerAccountId = null;
+        if (request.extra() != null && request.extra().get("providerAccountId") != null) {
+            providerAccountId = String.valueOf(request.extra().get("providerAccountId")).trim();
+        }
+        if (!hasText(providerAccountId)) {
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "extra.providerAccountId는 필수입니다.");
+        }
+
+        if (userRepository.findByProviderAccountId(providerAccountId).isPresent()) {
+            throw new DuplicateResourceException("이미 등록된 리소스입니다.");
+        }
+        if (hasText(request.email()) && userRepository.existsByEmail(request.email().trim())) {
+            throw new DuplicateResourceException("이미 등록된 리소스입니다.");
+        }
+
+        UserEntity user = new UserEntity();
+        user.setEmail(hasText(request.email()) ? request.email().trim() : null);
+        user.setPassword(null);
+        user.setName(hasText(request.name()) ? request.name().trim() : null);
+        user.setPhone(null);
+        user.setAddress(null);
+        user.setType(type);
+        user.setLoginType(hasText(request.loginType()) ? request.loginType().trim() : "google");
+        user.setImage(hasText(request.image()) ? request.image().trim() : null);
+        user.setExtra(request.extra());
+
+        UserEntity saved = userRepository.save(user);
+
+        UserSignupItemResponse item = new UserSignupItemResponse(
+                saved.getEmail(),
+                saved.getName(),
+                saved.getType(),
+                saved.getPhone(),
+                saved.getAddress(),
+                saved.getId(),
+                saved.getCreatedAt().format(RESPONSE_DT),
+                saved.getUpdatedAt().format(RESPONSE_DT)
+        );
+
+        return new UserSignupResponse(1, item);
+    }
+
+    @Transactional(readOnly = true)
+    public void checkEmail(String email) {
+        if (hasText(email) && userRepository.existsByEmail(email.trim())) {
+            throw new DuplicateResourceException("이미 등록된 리소스입니다.");
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public void checkName(String name) {
+        if (hasText(name) && userRepository.existsByName(name.trim())) {
+            throw new DuplicateResourceException("이미 등록된 리소스입니다.");
+        }
     }
 
     @Transactional(readOnly = true)
@@ -90,6 +154,30 @@ public class UserService {
         );
 
         return new UserLoginResponse(1, item);
+    }
+
+    @Transactional(readOnly = true)
+    public UserOAuthLoginResponse loginWith(UserOAuthLoginRequest request) {
+        String providerAccountId = request.providerAccountId() == null ? "" : request.providerAccountId().trim();
+        UserEntity user = userRepository.findByProviderAccountId(providerAccountId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "지정한 회원을 찾을 수 없습니다."));
+
+        TokenResponse token = tokenService.issueTokens(user, "1d");
+        String loginType = hasText(user.getLoginType()) ? user.getLoginType() : resolveOAuthLoginType(user.getExtra());
+
+        return new UserOAuthLoginResponse(
+                user.getId(),
+                user.getType(),
+                loginType,
+                user.getName(),
+                user.getEmail(),
+                user.getImage(),
+                user.getExtra(),
+                user.getCreatedAt() != null ? user.getCreatedAt().format(RESPONSE_DT) : null,
+                user.getUpdatedAt() != null ? user.getUpdatedAt().format(RESPONSE_DT) : null,
+                0,
+                token
+        );
     }
 
     @Transactional(readOnly = true)
@@ -282,5 +370,18 @@ public class UserService {
 
     private boolean hasText(String s) {
         return s != null && !s.trim().isEmpty();
+    }
+
+    private String resolveOAuthLoginType(Map<String, Object> extra) {
+        if (extra == null) return "google";
+        Object iss = extra.get("iss");
+        if (iss != null) {
+            String issStr = String.valueOf(iss).toLowerCase();
+            if (issStr.contains("google")) return "google";
+            if (issStr.contains("github")) return "github";
+        }
+        Object provider = extra.get("provider");
+        if (provider != null) return String.valueOf(provider);
+        return "google";
     }
 }

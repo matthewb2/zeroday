@@ -17,10 +17,10 @@ public class UserEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true, length = 255)
+    @Column(unique = true, length = 255)
     private String email;
 
-    @Column(nullable = false, length = 255)
+    @Column(length = 255)
     private String password;
 
     @Column(nullable = false, length = 100)
@@ -34,6 +34,9 @@ public class UserEntity {
 
     @Column(nullable = false, length = 20)
     private String type;
+
+    @Column(name = "login_type", length = 20)
+    private String loginType;
 
     @Column(length = 1024)
     private String image;
@@ -64,6 +67,8 @@ public class UserEntity {
     public void setAddress(String address) { this.address = address; }
     public String getType() { return type; }
     public void setType(String type) { this.type = type; }
+    public String getLoginType() { return loginType; }
+    public void setLoginType(String loginType) { this.loginType = loginType; }
     public String getImage() { return image; }
     public void setImage(String image) { this.image = image; }
     public Map<String, Object> getExtra() { return extra; }

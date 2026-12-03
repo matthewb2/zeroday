@@ -2,6 +2,9 @@ package com.zerodaynet.backend.service;
 
 import com.zerodaynet.backend.dto.TokenResponse;
 import com.zerodaynet.backend.entity.UserEntity;
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.ExpiredJwtException;
+import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
@@ -49,6 +52,8 @@ public class TokenService {
                 .compact();
 
         String refreshToken = Jwts.builder()
+                .claim("_id", user.getId())
+                .claim("type", user.getType())
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(refreshExp))
                 .issuer(issuer)
@@ -56,6 +61,14 @@ public class TokenService {
                 .compact();
 
         return new TokenResponse(accessToken, refreshToken);
+    }
+
+    public Claims parseClaims(String token) {
+        return Jwts.parser()
+                .verifyWith(key)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
     }
 
     private Duration parseDuration(String value, Duration fallback) {

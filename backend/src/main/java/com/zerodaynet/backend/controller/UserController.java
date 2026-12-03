@@ -3,6 +3,9 @@ package com.zerodaynet.backend.controller;
 import com.zerodaynet.backend.dto.UserListResponse;
 import com.zerodaynet.backend.dto.UserLoginRequest;
 import com.zerodaynet.backend.dto.UserLoginResponse;
+import com.zerodaynet.backend.dto.UserOAuthLoginRequest;
+import com.zerodaynet.backend.dto.UserOAuthLoginResponse;
+import com.zerodaynet.backend.dto.UserOAuthSignupRequest;
 import com.zerodaynet.backend.dto.UserSignupRequest;
 import com.zerodaynet.backend.dto.UserSignupResponse;
 import com.zerodaynet.backend.service.UserService;
@@ -10,6 +13,8 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
 
 @RestController
 @RequestMapping("/users")
@@ -27,12 +32,38 @@ public class UserController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
+    @PostMapping("/signup/oauth")
+    public ResponseEntity<UserSignupResponse> signupOAuth(@Valid @RequestBody UserOAuthSignupRequest request) {
+        UserSignupResponse response = userService.signupOAuth(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
     @PostMapping("/login")
     public UserLoginResponse login(
             @RequestParam(required = false, defaultValue = "1d") String expiresIn,
             @Valid @RequestBody UserLoginRequest request
     ) {
         return userService.login(request, expiresIn);
+    }
+
+    @PostMapping("/login/with")
+    public UserOAuthLoginResponse loginWith(@Valid @RequestBody UserOAuthLoginRequest request) {
+        return userService.loginWith(request);
+    }
+
+    @GetMapping("/email")
+    public Map<String, Object> checkEmail(@RequestParam String email) {
+        userService.checkEmail(email);
+        return Map.of("ok", 1);
+    }
+
+    @GetMapping("/name")
+    public Map<String, Object> checkName(
+            @RequestParam String name,
+            @RequestParam(required = false) String email
+    ) {
+        userService.checkName(name);
+        return Map.of("ok", 1);
     }
 
     @GetMapping({"", "/"})

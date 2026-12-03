@@ -7,12 +7,14 @@ import {
   clearAuth,
   getStoredAuth,
   login as loginApi,
+  loginWithGoogle as loginWithGoogleApi,
 } from "@/lib/auth";
 
 interface AuthContextValue {
   user: AuthUser | null;
   ready: boolean;
   login: (email: string, password: string) => Promise<void>;
+  loginWithGoogle: (credential: string) => Promise<void>;
   logout: () => void;
 }
 
@@ -33,6 +35,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       ready,
       login: async (email: string, password: string) => {
         const next = await loginApi(email, password);
+        setAuth(next);
+      },
+      loginWithGoogle: async (credential: string) => {
+        const next = await loginWithGoogleApi(credential);
         setAuth(next);
       },
       logout: () => {
