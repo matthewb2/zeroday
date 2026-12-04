@@ -16,7 +16,6 @@ export default function SignupPage() {
     name: "",
     phone: "",
     address: "",
-    type: "user" as "user" | "seller",
   });
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -40,7 +39,6 @@ export default function SignupPage() {
         email: form.email.trim(),
         password: form.password,
         name: form.name.trim(),
-        type: form.type,
         phone: form.phone.trim() || undefined,
         address: form.address.trim() || undefined,
       });
@@ -111,18 +109,6 @@ export default function SignupPage() {
                 className="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none"
                 placeholder="홍길동"
               />
-            </label>
-
-            <label className="block space-y-1.5">
-              <span className="text-xs font-semibold text-slate-700">회원 구분 *</span>
-              <select
-                value={form.type}
-                onChange={(e) => updateField("type", e.target.value)}
-                className="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm text-slate-900 focus:border-slate-900 focus:bg-white focus:outline-none"
-              >
-                <option value="user">구매회원 (user)</option>
-                <option value="seller">판매회원 (seller)</option>
-              </select>
             </label>
 
             <label className="block space-y-1.5">

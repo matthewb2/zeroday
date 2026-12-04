@@ -76,7 +76,6 @@ export interface SignupRequest {
   email: string;
   password: string;
   name: string;
-  type: "user" | "seller";
   phone?: string;
   address?: string;
 }
@@ -193,7 +192,6 @@ async function signupOAuth(claims: GoogleCredentialClaims): Promise<void> {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      type: "user",
       loginType: "google",
       email: claims.email,
       name: claims.name,

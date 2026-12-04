@@ -47,7 +47,7 @@ public class UserService {
         user.setName(request.name());
         user.setPhone(request.phone());
         user.setAddress(request.address());
-        user.setType(request.type());
+        user.setType("user");
         user.setLoginType("email");
         user.setImage(request.image());
         user.setExtra(request.extra());
@@ -70,11 +70,6 @@ public class UserService {
 
     @Transactional
     public UserSignupResponse signupOAuth(UserOAuthSignupRequest request) {
-        String type = request.type() == null ? "" : request.type().trim();
-        if (!type.equals("user") && !type.equals("seller")) {
-            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "회원 구분은 user 또는 seller여야 합니다.");
-        }
-
         String providerAccountId = null;
         if (request.extra() != null && request.extra().get("providerAccountId") != null) {
             providerAccountId = String.valueOf(request.extra().get("providerAccountId")).trim();
@@ -96,7 +91,7 @@ public class UserService {
         user.setName(hasText(request.name()) ? request.name().trim() : null);
         user.setPhone(null);
         user.setAddress(null);
-        user.setType(type);
+        user.setType("user");
         user.setLoginType(hasText(request.loginType()) ? request.loginType().trim() : "google");
         user.setImage(hasText(request.image()) ? request.image().trim() : null);
         user.setExtra(request.extra());

@@ -2,7 +2,6 @@ package com.zerodaynet.backend.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 import java.util.Map;
@@ -21,10 +20,6 @@ public record UserSignupRequest(
 
         String phone,
         String address,
-
-        @NotBlank(message = "회원 구분은 필수입니다.")
-        @Pattern(regexp = "^(user|seller)$", message = "회원 구분은 user 또는 seller여야 합니다.")
-        String type,
 
         String image,
         Map<String, Object> extra
