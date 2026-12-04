@@ -198,12 +198,14 @@ export default function ZeroDayNetHomePage() {
                 <span className="text-xs text-slate-500">
                   총 {patterns.length}개 패턴 등록됨
                 </span>
-                <Link
-                  href="/patterns/new"
-                  className="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700"
-                >
-                  새 취약점 등록
-                </Link>
+                {user && (
+                  <Link
+                    href="/patterns/new"
+                    className="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700"
+                  >
+                    새 취약점 등록
+                  </Link>
+                )}
               </div>
             </div>
             <h1 className="mt-3 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">

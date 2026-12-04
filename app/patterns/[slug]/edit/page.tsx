@@ -14,6 +14,7 @@ import {
   updatePattern,
   uploadFiles,
 } from "@/lib/patterns";
+import { useAuth } from "@/components/AuthProvider";
 
 type Severity = "CRITICAL" | "HIGH" | "MEDIUM" | "LOW";
 
@@ -52,9 +53,11 @@ export default function EditPatternPage() {
   const router = useRouter();
   const params = useParams<{ slug: string }>();
   const slug = params?.slug;
+  const { user, ready } = useAuth();
 
   const [loadingPattern, setLoadingPattern] = useState(true);
   const [loading, setLoading] = useState(false);
+  const [blocked, setBlocked] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
@@ -88,13 +91,27 @@ export default function EditPatternPage() {
   const [uploadingScreenshots, setUploadingScreenshots] = useState(false);
 
   useEffect(() => {
-    if (!slug) return;
+    if (ready && !user) {
+      router.replace("/login");
+    }
+  }, [ready, user, router]);
+
+  useEffect(() => {
+    if (!slug || !ready) return;
+    if (!user) return;
     let cancelled = false;
     setLoadingPattern(true);
     setError(null);
     fetchPatternBySlug(slug)
       .then((p) => {
         if (cancelled) return;
+        const canManage = user.type === "admin" || (p.authorId != null && user._id === p.authorId);
+        if (!canManage) {
+          setError("작성자 또는 관리자만 수정할 수 있습니다.");
+          setBlocked(true);
+          setLoadingPattern(false);
+          return;
+        }
         setForm(patternToForm(p));
         setVulnerableLines(p.vulnerableLines?.length ? p.vulnerableLines : [emptyCodeLine(1)]);
         setPatchedLines(p.patchedLines?.length ? p.patchedLines : [emptyCodeLine(1)]);
@@ -109,17 +126,18 @@ export default function EditPatternPage() {
           setIncludeLab(false);
           setLabScreenshots([]);
         }
+        setLoadingPattern(false);
       })
       .catch((e: unknown) => {
-        if (!cancelled) setError(e instanceof Error ? e.message : "패턴을 불러오지 못했습니다.");
-      })
-      .finally(() => {
-        if (!cancelled) setLoadingPattern(false);
+        if (!cancelled) {
+          setError(e instanceof Error ? e.message : "패턴을 불러오지 못했습니다.");
+          setLoadingPattern(false);
+        }
       });
     return () => {
       cancelled = true;
     };
-  }, [slug]);
+  }, [slug, ready, user]);
 
   const setField = (key: keyof typeof form, value: string) =>
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -263,6 +281,17 @@ export default function EditPatternPage() {
 
   if (loadingPattern) {
     return <main className="min-h-screen bg-slate-50 p-8 text-sm text-slate-700">패턴을 불러오는 중...</main>;
+  }
+
+  if (blocked) {
+    return (
+      <main className="min-h-screen bg-slate-50 p-8 text-sm text-slate-700 space-y-3">
+        <p>{error ?? "작성자 또는 관리자만 수정할 수 있습니다."}</p>
+        <Link href={`/patterns/${slug}`} className="inline-flex text-sm font-semibold text-slate-900 underline">
+          상세 페이지로 돌아가기
+        </Link>
+      </main>
+    );
   }
 
   return (

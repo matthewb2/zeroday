@@ -2,10 +2,11 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
-import { CodeLine, VulnerabilityPattern, fetchPatternBySlug } from "@/lib/patterns";
+import { useParams, useRouter } from "next/navigation";
+import { CodeLine, VulnerabilityPattern, deletePattern, fetchPatternBySlug } from "@/lib/patterns";
 import { formatKstDate } from "@/lib/dateFormat";
 import { LocalTutorialSection } from "@/components/LocalTutorialSection";
+import { useAuth } from "@/components/AuthProvider";
 
 type ViewMode = "split" | "vuln" | "patched";
 
@@ -104,10 +105,13 @@ function CodePanel({
 export default function PatternDetailPage() {
   const params = useParams<{ slug: string }>();
   const slug = params?.slug;
+  const router = useRouter();
+  const { user } = useAuth();
 
   const [pattern, setPattern] = useState<VulnerabilityPattern | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const [viewMode, setViewMode] = useState<ViewMode>("split");
   const [selectedNote, setSelectedNote] = useState<{
@@ -155,6 +159,26 @@ export default function PatternDetailPage() {
     setSelectedNote({ side, line });
   };
 
+  const canManage =
+    !!user &&
+    !!pattern &&
+    (user.type === "admin" || (pattern.authorId != null && user._id === pattern.authorId));
+
+  const handleDelete = async () => {
+    if (!pattern || !canManage) return;
+    if (!window.confirm("이 게시글을 삭제하시겠습니까?")) return;
+    setDeleting(true);
+    try {
+      await deletePattern(pattern.slug);
+      router.push("/");
+    } catch (e) {
+      const message = e instanceof Error ? e.message : "삭제에 실패했습니다.";
+      setError(message);
+    } finally {
+      setDeleting(false);
+    }
+  };
+
   if (loading) {
     return (
       <main className="min-h-screen bg-slate-50 p-8 text-sm text-slate-700">
@@ -186,12 +210,24 @@ export default function PatternDetailPage() {
           </Link>
 
           <div className="flex items-center gap-2">
-            <Link
-              href={`/patterns/${slug}/edit`}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
-            >
-              수정하기
-            </Link>
+            {canManage && (
+              <>
+                <Link
+                  href={`/patterns/${slug}/edit`}
+                  className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                >
+                  수정하기
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleDelete}
+                  disabled={deleting}
+                  className="rounded-lg border border-rose-300 bg-white px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-60"
+                >
+                  {deleting ? "삭제 중..." : "삭제하기"}
+                </button>
+              </>
+            )}
             <div className="inline-flex rounded-lg border border-slate-300 bg-white p-1 shadow-xs">
               <button
                 type="button"

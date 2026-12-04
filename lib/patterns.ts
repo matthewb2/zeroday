@@ -52,6 +52,8 @@ export interface VulnerabilityPattern {
   vulnerableLines: CodeLine[];
   patchedLines: CodeLine[];
   lab?: VulnerabilityLab;
+  authorId?: number | null;
+  authorName?: string | null;
 }
 
 const API_BASE_URL =
@@ -89,21 +91,36 @@ export class ApiError extends Error {
   }
 }
 
+function getAuthHeaders(): Record<string, string> {
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = window.localStorage.getItem("zerodaynet_auth");
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    const token = parsed?.token?.accessToken;
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  } catch {
+    return {};
+  }
+}
+
+async function throwApiError(response: Response): Promise<never> {
+  const data = await response.json().catch(() => null);
+  throw new ApiError(
+    data?.message || `API 요청 실패: ${response.status} ${response.statusText}`,
+    data?.errors
+  );
+}
+
 export async function createPattern(
   payload: Omit<VulnerabilityPattern, "updatedAtUtc"> & { updatedAtUtc?: string }
 ): Promise<VulnerabilityPattern> {
   const response = await fetch(`${API_BASE_URL}/api/v1/patterns`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...getAuthHeaders() },
     body: JSON.stringify(payload),
   });
-  if (!response.ok) {
-    const data = await response.json().catch(() => null);
-    throw new ApiError(
-      data?.message || `API 요청 실패: ${response.status} ${response.statusText}`,
-      data?.errors
-    );
-  }
+  if (!response.ok) await throwApiError(response);
   return (await response.json()) as VulnerabilityPattern;
 }
 
@@ -113,17 +130,19 @@ export async function updatePattern(
 ): Promise<VulnerabilityPattern> {
   const response = await fetch(`${API_BASE_URL}/api/v1/patterns/${encodeURIComponent(slug)}`, {
     method: "PUT",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...getAuthHeaders() },
     body: JSON.stringify(payload),
   });
-  if (!response.ok) {
-    const data = await response.json().catch(() => null);
-    throw new ApiError(
-      data?.message || `API 요청 실패: ${response.status} ${response.statusText}`,
-      data?.errors
-    );
-  }
+  if (!response.ok) await throwApiError(response);
   return (await response.json()) as VulnerabilityPattern;
+}
+
+export async function deletePattern(slug: string): Promise<void> {
+  const response = await fetch(`${API_BASE_URL}/api/v1/patterns/${encodeURIComponent(slug)}`, {
+    method: "DELETE",
+    headers: { ...getAuthHeaders() },
+  });
+  if (!response.ok) await throwApiError(response);
 }
 
 export async function uploadFiles(files: File[]): Promise<LabScreenshot[]> {
