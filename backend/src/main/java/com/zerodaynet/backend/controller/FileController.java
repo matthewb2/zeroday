@@ -1,5 +1,6 @@
 package com.zerodaynet.backend.controller;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -22,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+@Tag(name = "Files", description = "파일 업로드 API")
 @RestController
 @RequestMapping("/files")
 public class FileController {

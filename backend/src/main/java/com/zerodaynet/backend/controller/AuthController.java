@@ -11,6 +11,7 @@ import com.zerodaynet.backend.service.TokenService;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+@Tag(name = "Auth", description = "인증/토큰/비밀번호 재설정 API")
 @RestController
 @RequestMapping("/auth")
 public class AuthController {

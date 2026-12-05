@@ -9,6 +9,7 @@ import com.zerodaynet.backend.dto.UserOAuthSignupRequest;
 import com.zerodaynet.backend.dto.UserSignupRequest;
 import com.zerodaynet.backend.dto.UserSignupResponse;
 import com.zerodaynet.backend.service.UserService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 
+@Tag(name = "Users", description = "회원 API")
 @RestController
 @RequestMapping("/users")
 public class UserController {
