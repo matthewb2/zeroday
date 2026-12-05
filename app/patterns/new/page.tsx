@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
 import { createPattern, uploadFiles, ApiError, CodeLine, LabFile, LabStep, LabScreenshot } from "@/lib/patterns";
+import { SiteHeader } from "@/components/SiteHeader";
 
 type Severity = "CRITICAL" | "HIGH" | "MEDIUM" | "LOW";
 
@@ -30,10 +31,20 @@ export default function NewPatternPage() {
   }, [ready, user, router]);
 
   if (!ready) {
-    return <main className="min-h-screen bg-slate-50 p-8 text-sm text-slate-700">로딩 중...</main>;
+    return (
+      <>
+        <SiteHeader />
+        <main className="min-h-screen bg-slate-50 p-8 text-sm text-slate-700">로딩 중...</main>
+      </>
+    );
   }
   if (!user) {
-    return <main className="min-h-screen bg-slate-50 p-8 text-sm text-slate-700">로그인이 필요합니다. 로그인 페이지로 이동합니다...</main>;
+    return (
+      <>
+        <SiteHeader />
+        <main className="min-h-screen bg-slate-50 p-8 text-sm text-slate-700">로그인이 필요합니다. 로그인 페이지로 이동합니다...</main>
+      </>
+    );
   }
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -221,13 +232,10 @@ export default function NewPatternPage() {
   const labelTextClass = "text-xs font-semibold text-slate-700";
 
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-900">
-      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8 space-y-6">
-        <div className="flex items-center justify-between gap-3">
-          <Link href="/" className="text-sm font-semibold text-slate-700 hover:text-slate-950">
-            ← 목록으로 돌아가기
-          </Link>
-        </div>
+    <>
+      <SiteHeader />
+      <main className="min-h-screen bg-slate-50 text-slate-900">
+        <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8 space-y-6">
 
         <header className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
           <p className="inline-flex rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold text-white">
@@ -412,5 +420,6 @@ export default function NewPatternPage() {
         </form>
       </div>
     </main>
+    </>
   );
 }

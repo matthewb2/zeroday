@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { resetPassword, sendPasswordResetCode, verifyPasswordResetCode } from "@/lib/auth";
+import { SiteHeader } from "@/components/SiteHeader";
 
 type Step = "email" | "code" | "reset" | "done";
 
@@ -92,13 +93,15 @@ export default function FindAccountPage() {
     "w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none";
 
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-900">
-      <div className="mx-auto max-w-md px-4 py-12 sm:px-6">
-        <div className="mb-6">
-          <Link href="/login" className="text-sm font-semibold text-slate-700 hover:text-slate-950">
-            ← 로그인으로 돌아가기
-          </Link>
-        </div>
+    <>
+      <SiteHeader />
+      <main className="min-h-screen bg-slate-50 text-slate-900">
+        <div className="mx-auto max-w-md px-4 py-12 sm:px-6">
+          <div className="mb-6">
+            <Link href="/login" className="text-sm font-semibold text-slate-700 hover:text-slate-950">
+              ← 로그인으로 돌아가기
+            </Link>
+          </div>
 
         <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
           <div className="space-y-1">
@@ -240,5 +243,6 @@ export default function FindAccountPage() {
         </section>
       </div>
     </main>
+    </>
   );
 }

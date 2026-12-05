@@ -15,6 +15,7 @@ import {
   uploadFiles,
 } from "@/lib/patterns";
 import { useAuth } from "@/components/AuthProvider";
+import { SiteHeader } from "@/components/SiteHeader";
 
 type Severity = "CRITICAL" | "HIGH" | "MEDIUM" | "LOW";
 
@@ -280,28 +281,38 @@ export default function EditPatternPage() {
   const labelTextClass = "text-xs font-semibold text-slate-700";
 
   if (loadingPattern) {
-    return <main className="min-h-screen bg-slate-50 p-8 text-sm text-slate-700">패턴을 불러오는 중...</main>;
+    return (
+      <>
+        <SiteHeader />
+        <main className="min-h-screen bg-slate-50 p-8 text-sm text-slate-700">패턴을 불러오는 중...</main>
+      </>
+    );
   }
 
   if (blocked) {
     return (
-      <main className="min-h-screen bg-slate-50 p-8 text-sm text-slate-700 space-y-3">
-        <p>{error ?? "작성자 또는 관리자만 수정할 수 있습니다."}</p>
-        <Link href={`/patterns/${slug}`} className="inline-flex text-sm font-semibold text-slate-900 underline">
-          상세 페이지로 돌아가기
-        </Link>
-      </main>
+      <>
+        <SiteHeader />
+        <main className="min-h-screen bg-slate-50 p-8 text-sm text-slate-700 space-y-3">
+          <p>{error ?? "작성자 또는 관리자만 수정할 수 있습니다."}</p>
+          <Link href={`/patterns/${slug}`} className="inline-flex text-sm font-semibold text-slate-900 underline">
+            상세 페이지로 돌아가기
+          </Link>
+        </main>
+      </>
     );
   }
 
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-900">
-      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8 space-y-6">
-        <div className="flex items-center justify-between gap-3">
-          <Link href={`/patterns/${slug}`} className="text-sm font-semibold text-slate-700 hover:text-slate-950">
-            ← 상세로 돌아가기
-          </Link>
-        </div>
+    <>
+      <SiteHeader />
+      <main className="min-h-screen bg-slate-50 text-slate-900">
+        <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8 space-y-6">
+          <div className="flex items-center justify-between gap-3">
+            <Link href={`/patterns/${slug}`} className="text-sm font-semibold text-slate-700 hover:text-slate-950">
+              ← 상세로 돌아가기
+            </Link>
+          </div>
 
         <header className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
           <p className="inline-flex rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold text-white">취약점 수정</p>
@@ -471,5 +482,6 @@ export default function EditPatternPage() {
         </form>
       </div>
     </main>
+    </>
   );
 }

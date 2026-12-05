@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
+import { SiteHeader } from "@/components/SiteHeader";
 
 declare global {
   interface Window {
@@ -104,13 +105,10 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-900">
-      <div className="mx-auto max-w-md px-4 py-12 sm:px-6">
-        <div className="mb-6">
-          <Link href="/" className="text-sm font-semibold text-slate-700 hover:text-slate-950">
-            ← 홈으로 돌아가기
-          </Link>
-        </div>
+    <>
+      <SiteHeader />
+      <main className="min-h-screen bg-slate-50 text-slate-900">
+        <div className="mx-auto max-w-md px-4 py-12 sm:px-6">
 
         <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
           <div className="space-y-1">
@@ -224,5 +222,6 @@ export default function LoginPage() {
         </section>
       </div>
     </main>
+    </>
   );
 }

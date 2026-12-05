@@ -7,6 +7,7 @@ import { CodeLine, VulnerabilityPattern, deletePattern, fetchPatternBySlug } fro
 import { formatKstDate } from "@/lib/dateFormat";
 import { LocalTutorialSection } from "@/components/LocalTutorialSection";
 import { useAuth } from "@/components/AuthProvider";
+import { SiteHeader } from "@/components/SiteHeader";
 
 type ViewMode = "split" | "vuln" | "patched";
 
@@ -181,35 +182,34 @@ export default function PatternDetailPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-slate-50 p-8 text-sm text-slate-700">
-        백엔드에서 패턴 상세 데이터를 불러오는 중...
-      </main>
+      <>
+        <SiteHeader />
+        <main className="min-h-screen bg-slate-50 p-8 text-sm text-slate-700">
+          백엔드에서 패턴 상세 데이터를 불러오는 중...
+        </main>
+      </>
     );
   }
 
   if (error || !pattern) {
     return (
-      <main className="min-h-screen bg-slate-50 p-8 text-sm text-slate-700 space-y-3">
-        <p>{error ?? "표시할 패턴 데이터가 없습니다."}</p>
-        <Link href="/" className="inline-flex text-sm font-semibold text-slate-900 underline">
-          패턴 목록으로 돌아가기
-        </Link>
-      </main>
+      <>
+        <SiteHeader />
+        <main className="min-h-screen bg-slate-50 p-8 text-sm text-slate-700 space-y-3">
+          <p>{error ?? "표시할 패턴 데이터가 없습니다."}</p>
+        </main>
+      </>
     );
   }
 
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-900">
-      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8 space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <Link
-            href="/"
-            className="inline-flex items-center text-sm font-semibold text-slate-700 hover:text-slate-950"
-          >
-            ← 패턴 검색 목록으로 돌아가기
-          </Link>
-
-          <div className="flex items-center gap-2">
+    <>
+      <SiteHeader />
+      <main className="min-h-screen bg-slate-50 text-slate-900">
+        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8 space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div />
+            <div className="flex items-center gap-2">
             {canManage && (
               <>
                 <Link
@@ -359,5 +359,6 @@ export default function PatternDetailPage() {
         {pattern.lab && <LocalTutorialSection lab={pattern.lab} />}
       </div>
     </main>
+    </>
   );
 }
