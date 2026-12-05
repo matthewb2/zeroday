@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { CodeLine, VulnerabilityPattern, deletePattern, fetchPatternBySlug } from "@/lib/patterns";
+import { CodeLine, VulnerabilityPattern, deletePattern, fetchPatternBySlug, SEVERITY_BADGE_CLASS, SEVERITY_LABELS } from "@/lib/patterns";
 import { formatKstDate } from "@/lib/dateFormat";
 import { LocalTutorialSection } from "@/components/LocalTutorialSection";
 import { useAuth } from "@/components/AuthProvider";
@@ -269,8 +269,8 @@ export default function PatternDetailPage() {
         <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="flex flex-wrap items-center gap-2 font-semibold">
-              <span className="rounded bg-rose-100 px-2.5 py-0.5 text-rose-700">
-                {pattern.severity}
+              <span className={`rounded px-2.5 py-0.5 ${SEVERITY_BADGE_CLASS[pattern.severity] ?? "bg-slate-100 text-slate-700"}`}>
+                {SEVERITY_LABELS[pattern.severity] ?? pattern.severity}
               </span>
               <span className="rounded bg-slate-100 px-2.5 py-0.5 text-slate-800">
                 {pattern.language}

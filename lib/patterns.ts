@@ -31,12 +31,28 @@ export interface VulnerabilityLab {
   screenshots?: LabScreenshot[];
 }
 
+export type Severity = "CRITICAL" | "HIGH" | "MEDIUM" | "LOW";
+
+export const SEVERITY_LABELS: Record<Severity, string> = {
+  CRITICAL: "심각",
+  HIGH: "높음",
+  MEDIUM: "중간",
+  LOW: "낮음",
+};
+
+export const SEVERITY_BADGE_CLASS: Record<Severity, string> = {
+  CRITICAL: "bg-rose-100 text-rose-700",
+  HIGH: "bg-orange-100 text-orange-700",
+  MEDIUM: "bg-yellow-100 text-yellow-800",
+  LOW: "bg-green-100 text-green-700",
+};
+
 export interface VulnerabilityPattern {
   slug: string;
   title: string;
   cveId: string;
   cweId: string;
-  severity: "CRITICAL" | "HIGH" | "MEDIUM" | "LOW";
+  severity: Severity;
   language: string;
   category: string;
   protocol?: string;

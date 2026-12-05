@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { fetchPatterns, VulnerabilityPattern } from "@/lib/patterns";
+import { fetchPatterns, VulnerabilityPattern, SEVERITY_BADGE_CLASS, SEVERITY_LABELS } from "@/lib/patterns";
 import { formatKstDate } from "@/lib/dateFormat";
 import { useAuth } from "@/components/AuthProvider";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -239,8 +239,8 @@ export default function ZeroDayNetHomePage() {
                   <div className="space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                       <div className="flex items-center gap-1.5 font-semibold">
-                        <span className="rounded bg-rose-100 px-2 py-0.5 text-rose-700">
-                          {item.severity}
+                        <span className={`rounded px-2 py-0.5 ${SEVERITY_BADGE_CLASS[item.severity] ?? "bg-slate-100 text-slate-700"}`}>
+                          {SEVERITY_LABELS[item.severity] ?? item.severity}
                         </span>
                         <span className="rounded bg-slate-100 px-2 py-0.5 text-slate-800">
                           {item.language}

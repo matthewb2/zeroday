@@ -258,12 +258,12 @@ export default function NewPatternPage() {
               <label className={labelClass}><span className={labelTextClass}>CVE ID</span><input className={inputClass} value={form.cveId} onChange={(e) => setField("cveId", e.target.value)} placeholder="CWE-89" /></label>
               <label className={labelClass}><span className={labelTextClass}>CWE ID</span><input className={inputClass} value={form.cweId} onChange={(e) => setField("cweId", e.target.value)} placeholder="CWE-89" /></label>
               <label className={labelClass}>
-                <span className={labelTextClass}>Severity</span>
+                <span className={labelTextClass}>심각도</span>
                 <select className={inputClass} value={form.severity} onChange={(e) => setField("severity", e.target.value)}>
-                  <option value="CRITICAL">CRITICAL</option>
-                  <option value="HIGH">HIGH</option>
-                  <option value="MEDIUM">MEDIUM</option>
-                  <option value="LOW">LOW</option>
+                  <option value="CRITICAL">심각 (CRITICAL)</option>
+                  <option value="HIGH">높음 (HIGH)</option>
+                  <option value="MEDIUM">중간 (MEDIUM)</option>
+                  <option value="LOW">낮음 (LOW)</option>
                 </select>
               </label>
               <label className={labelClass}><span className={labelTextClass}>Language</span><input className={inputClass} value={form.language} onChange={(e) => setField("language", e.target.value)} placeholder="Python" /></label>
