@@ -8,6 +8,7 @@ import { formatKstDate } from "@/lib/dateFormat";
 import { LocalTutorialSection } from "@/components/LocalTutorialSection";
 import { useAuth } from "@/components/AuthProvider";
 import { SiteHeader } from "@/components/SiteHeader";
+import { PatternComments } from "@/components/PatternComments";
 
 type ViewMode = "split" | "vuln" | "patched";
 
@@ -357,6 +358,8 @@ export default function PatternDetailPage() {
         </section>
 
         {pattern.lab && <LocalTutorialSection lab={pattern.lab} />}
+
+        <PatternComments slug={pattern.slug} />
       </div>
     </main>
     </>

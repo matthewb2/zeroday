@@ -177,3 +177,47 @@ export async function uploadFiles(files: File[]): Promise<LabScreenshot[]> {
 
   return (data.item ?? []) as LabScreenshot[];
 }
+
+export interface PatternComment {
+  id: number;
+  content: string;
+  authorId?: number | null;
+  authorName?: string | null;
+  createdAtUtc: string;
+  updatedAtUtc: string;
+}
+
+export async function fetchComments(slug: string): Promise<PatternComment[]> {
+  const response = await fetch(`${API_BASE_URL}/api/v1/patterns/${encodeURIComponent(slug)}/comments`, {
+    cache: "no-store",
+  });
+  return parseJsonResponse<PatternComment[]>(response);
+}
+
+export async function createComment(slug: string, content: string): Promise<PatternComment> {
+  const response = await fetch(`${API_BASE_URL}/api/v1/patterns/${encodeURIComponent(slug)}/comments`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...getAuthHeaders() },
+    body: JSON.stringify({ content }),
+  });
+  if (!response.ok) await throwApiError(response);
+  return (await response.json()) as PatternComment;
+}
+
+export async function updateComment(slug: string, commentId: number, content: string): Promise<PatternComment> {
+  const response = await fetch(`${API_BASE_URL}/api/v1/patterns/${encodeURIComponent(slug)}/comments/${commentId}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...getAuthHeaders() },
+    body: JSON.stringify({ content }),
+  });
+  if (!response.ok) await throwApiError(response);
+  return (await response.json()) as PatternComment;
+}
+
+export async function deleteComment(slug: string, commentId: number): Promise<void> {
+  const response = await fetch(`${API_BASE_URL}/api/v1/patterns/${encodeURIComponent(slug)}/comments/${commentId}`, {
+    method: "DELETE",
+    headers: { ...getAuthHeaders() },
+  });
+  if (!response.ok) await throwApiError(response);
+}
