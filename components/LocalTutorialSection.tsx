@@ -57,9 +57,12 @@ export function LocalTutorialSection({ lab }: { lab: VulnerabilityLab }) {
           <button
             type="button"
             onClick={handleCopy}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            aria-label={copied ? "복사됨" : "코드 복사"}
+            title={copied ? "복사됨" : "코드 복사"}
           >
-            {copied ? "복사됨" : "코드 복사"}
+            <i className={copied ? "bi bi-clipboard-check" : "bi bi-clipboard"} aria-hidden="true" />
+            <span className="sr-only">{copied ? "복사됨" : "코드 복사"}</span>
           </button>
         </div>
 

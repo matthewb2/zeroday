@@ -215,16 +215,18 @@ export default function PatternDetailPage() {
               <>
                 <Link
                   href={`/patterns/${slug}/edit`}
-                  className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
                 >
+                  <i className="bi bi-pencil-square" aria-hidden="true" />
                   수정하기
                 </Link>
                 <button
                   type="button"
                   onClick={handleDelete}
                   disabled={deleting}
-                  className="rounded-lg border border-rose-300 bg-white px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-rose-300 bg-white px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-60"
                 >
+                  <i className="bi bi-trash" aria-hidden="true" />
                   {deleting ? "삭제 중..." : "삭제하기"}
                 </button>
               </>

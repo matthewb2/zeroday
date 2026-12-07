@@ -101,7 +101,10 @@ export function PatternComments({ slug }: { slug: string }) {
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-sm font-bold text-slate-900">댓글</h2>
+        <h2 className="inline-flex items-center gap-2 text-sm font-bold text-slate-900">
+          <i className="bi bi-chat-left-text" aria-hidden="true" />
+          댓글
+        </h2>
         <span className="text-xs text-slate-500">{comments.length}개</span>
       </div>
 
@@ -118,16 +121,24 @@ export function PatternComments({ slug }: { slug: string }) {
               <li key={comment.id} className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2 text-xs text-slate-600">
-                    <span className="font-semibold text-slate-800">{comment.authorName ?? "알 수 없음"}</span>
-                    <span>{formatKstDate(comment.createdAtUtc, "full")}</span>
+                    <span className="inline-flex items-center gap-1 font-semibold text-slate-800">
+                      <i className="bi bi-person-circle" aria-hidden="true" />
+                      {comment.authorName ?? "알 수 없음"}
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <i className="bi bi-clock" aria-hidden="true" />
+                      {formatKstDate(comment.createdAtUtc, "full")}
+                    </span>
                     {comment.updatedAtUtc !== comment.createdAtUtc && <span className="text-slate-400">(수정됨)</span>}
                   </div>
                   {mine && !isEditing && (
                     <div className="flex items-center gap-2">
-                      <button type="button" onClick={() => startEdit(comment)} className="text-xs font-semibold text-slate-600 hover:text-slate-900">
+                      <button type="button" onClick={() => startEdit(comment)} className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-slate-900">
+                        <i className="bi bi-pencil" aria-hidden="true" />
                         수정
                       </button>
-                      <button type="button" onClick={() => handleDelete(comment.id)} disabled={busyId === comment.id} className="text-xs font-semibold text-rose-600 hover:text-rose-800 disabled:opacity-60">
+                      <button type="button" onClick={() => handleDelete(comment.id)} disabled={busyId === comment.id} className="inline-flex items-center gap-1 text-xs font-semibold text-rose-600 hover:text-rose-800 disabled:opacity-60">
+                        <i className="bi bi-trash" aria-hidden="true" />
                         삭제
                       </button>
                     </div>
@@ -176,13 +187,17 @@ export function PatternComments({ slug }: { slug: string }) {
               />
             </label>
             <div className="flex justify-end">
-              <button type="submit" disabled={submitting || !newContent.trim()} className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60">
+              <button type="submit" disabled={submitting || !newContent.trim()} className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60">
+                <i className="bi bi-send" aria-hidden="true" />
                 {submitting ? "등록 중..." : "댓글 등록"}
               </button>
             </div>
           </form>
         ) : (
-          <p className="text-sm text-slate-600">댓글을 작성하려면 로그인해 주세요.</p>
+          <p className="inline-flex items-center gap-2 text-sm text-slate-600">
+            <i className="bi bi-lock" aria-hidden="true" />
+            댓글을 작성하려면 로그인해 주세요.
+          </p>
         )}
       </div>
     </section>

@@ -295,7 +295,7 @@ export default function NewPatternPage() {
               <section key={kind} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
                 <div className="flex items-center justify-between">
                   <h2 className="text-sm font-bold text-slate-900">{title}</h2>
-                  <button type="button" onClick={() => addCodeLine(kind)} className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100">줄 추가</button>
+                  <button type="button" onClick={() => addCodeLine(kind)} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"><i className="bi bi-plus-lg" aria-hidden="true" />줄 추가</button>
                 </div>
                 {lines.map((line, idx) => (
                   <div key={idx} className="rounded-xl border border-slate-200 p-4 space-y-3">
@@ -337,7 +337,8 @@ export default function NewPatternPage() {
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <span className={labelTextClass}>Screenshots</span>
-                    <label className={`rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 ${uploadingScreenshots ? "opacity-60 cursor-not-allowed" : "cursor-pointer"}`}>
+                    <label className={`inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 ${uploadingScreenshots ? "opacity-60 cursor-not-allowed" : "cursor-pointer"}`}>
+                      <i className={`bi ${uploadingScreenshots ? "bi-hourglass-split" : "bi-image"}`} aria-hidden="true" />
                       {uploadingScreenshots ? "업로드 중..." : "이미지 첨부"}
                       <input
                         type="file"
@@ -367,7 +368,7 @@ export default function NewPatternPage() {
                 </div>
 
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between"><span className={labelTextClass}>Workspace Files</span><button type="button" onClick={() => setLabFiles((p) => [...p, emptyLabFile()])} className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100">파일 추가</button></div>
+                  <div className="flex items-center justify-between"><span className={labelTextClass}>Workspace Files</span><button type="button" onClick={() => setLabFiles((p) => [...p, emptyLabFile()])} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"><i className="bi bi-plus-lg" aria-hidden="true" />파일 추가</button></div>
                   {labFiles.map((f, idx) => (
                     <div key={idx} className="rounded-xl border border-slate-200 p-4 space-y-2">
                       <input className={inputClass} placeholder="filename" value={f.filename} onChange={(e) => updateLabFile(idx, "filename", e.target.value)} />
@@ -377,7 +378,7 @@ export default function NewPatternPage() {
                 </div>
 
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between"><span className={labelTextClass}>Steps</span><button type="button" onClick={() => setLabSteps((p) => [...p, emptyLabStep(p.length + 1)])} className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100">스텝 추가</button></div>
+                  <div className="flex items-center justify-between"><span className={labelTextClass}>Steps</span><button type="button" onClick={() => setLabSteps((p) => [...p, emptyLabStep(p.length + 1)])} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"><i className="bi bi-plus-lg" aria-hidden="true" />스텝 추가</button></div>
                   {labSteps.map((s, idx) => (
                     <div key={idx} className="rounded-xl border border-slate-200 p-4 space-y-2">
                       <div className="grid grid-cols-1 gap-2 md:grid-cols-4">

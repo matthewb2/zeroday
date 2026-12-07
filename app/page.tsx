@@ -106,18 +106,21 @@ export default function ZeroDayNetHomePage() {
           {/* 브랜드 헤더 */}
           <header className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold text-white">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold text-white">
+                <i className="bi bi-shield-lock" aria-hidden="true" />
                 제로데이넷(ZeroDayNet) · 취약 코드 &amp; 방어 패턴 탐색기
               </span>
               <div className="flex items-center gap-3">
-                <span className="text-xs text-slate-500">
+                <span className="inline-flex items-center gap-1 text-xs text-slate-500">
+                  <i className="bi bi-database" aria-hidden="true" />
                   총 {patterns.length}개 패턴 등록됨
                 </span>
                 {user && (
                   <Link
                     href="/patterns/new"
-                    className="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700"
                   >
+                    <i className="bi bi-plus-circle" aria-hidden="true" />
                     새 취약점 등록
                   </Link>
                 )}
@@ -132,13 +135,16 @@ export default function ZeroDayNetHomePage() {
 
             {/* 검색 입력창 */}
             <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-              <input
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="검색어 입력 (예: SQLI, strcpy, CVE-2024, resolve, XSS)"
-                className="flex-1 rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none"
-              />
+              <div className="relative flex-1">
+                <i className="bi bi-search pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+                <input
+                  type="text"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="검색어 입력 (예: SQLI, strcpy, CVE-2024, resolve, XSS)"
+                  className="w-full rounded-xl border border-slate-300 bg-slate-50 py-2.5 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none"
+                />
+              </div>
               {(query || selectedLang !== "ALL" || selectedCategory !== "ALL") && (
                 <button
                   type="button"
@@ -147,8 +153,9 @@ export default function ZeroDayNetHomePage() {
                     setSelectedLang("ALL");
                     setSelectedCategory("ALL");
                   }}
-                  className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
                 >
+                  <i className="bi bi-arrow-counterclockwise" aria-hidden="true" />
                   필터 초기화
                 </button>
               )}
@@ -156,7 +163,10 @@ export default function ZeroDayNetHomePage() {
 
             {/* 언어 필터 */}
             <div className="mt-4 flex flex-wrap items-center gap-2">
-              <span className="text-xs font-semibold text-slate-500 mr-1">언어:</span>
+              <span className="mr-1 inline-flex items-center gap-1 text-xs font-semibold text-slate-500">
+                <i className="bi bi-code-slash" aria-hidden="true" />
+                언어:
+              </span>
               {languages.map((lang) => {
                 const active = selectedLang === lang;
                 return (
@@ -178,7 +188,10 @@ export default function ZeroDayNetHomePage() {
 
             {/* 취약점 유형 필터 */}
             <div className="mt-2.5 flex flex-wrap items-center gap-2">
-              <span className="text-xs font-semibold text-slate-500 mr-1">유형:</span>
+              <span className="mr-1 inline-flex items-center gap-1 text-xs font-semibold text-slate-500">
+                <i className="bi bi-bug" aria-hidden="true" />
+                유형:
+              </span>
               {categories.map((cat) => {
                 const active = selectedCategory === cat;
                 return (
@@ -201,19 +214,29 @@ export default function ZeroDayNetHomePage() {
 
           {/* 검색 결과 카운트 */}
           <div className="flex items-center justify-between text-sm text-slate-600">
-            <span>
+            <span className="inline-flex items-center gap-1.5">
+              <i className="bi bi-list-ul" aria-hidden="true" />
               검색 결과 <strong className="text-slate-900">{filteredPatterns.length}</strong>건
             </span>
-            <span className="text-xs text-slate-500">카드를 클릭해 상세 코드 비교 보기</span>
+            <span className="inline-flex items-center gap-1.5 text-xs text-slate-500">
+              <i className="bi bi-hand-index" aria-hidden="true" />
+              카드를 클릭해 상세 코드 비교 보기
+            </span>
           </div>
 
           {loading ? (
             <div className="rounded-xl border border-slate-200 bg-white p-10 text-center">
-              <p className="text-sm font-medium text-slate-700">백엔드에서 패턴 데이터를 불러오는 중...</p>
+              <p className="inline-flex items-center gap-2 text-sm font-medium text-slate-700">
+                <i className="bi bi-hourglass-split" aria-hidden="true" />
+                백엔드에서 패턴 데이터를 불러오는 중...
+              </p>
             </div>
           ) : error ? (
             <div className="rounded-xl border border-rose-200 bg-rose-50 p-10 text-center">
-              <p className="text-sm font-medium text-rose-800">데이터를 불러오지 못했습니다.</p>
+              <p className="inline-flex items-center gap-2 text-sm font-medium text-rose-800">
+                <i className="bi bi-exclamation-triangle" aria-hidden="true" />
+                데이터를 불러오지 못했습니다.
+              </p>
               <p className="mt-1 text-xs text-rose-700">{error}</p>
               <p className="mt-2 text-xs text-slate-600">
                 백엔드 서버(`http://localhost:8000`) 실행 상태와 CORS 설정을 확인하세요.
@@ -221,7 +244,8 @@ export default function ZeroDayNetHomePage() {
             </div>
           ) : filteredPatterns.length === 0 ? (
             <div className="rounded-xl border border-slate-200 bg-white p-10 text-center">
-              <p className="text-sm font-medium text-slate-700">
+              <p className="inline-flex items-center gap-2 text-sm font-medium text-slate-700">
+                <i className="bi bi-search" aria-hidden="true" />
                 조건에 맞는 취약 패턴이 없습니다.
               </p>
               <p className="mt-1 text-xs text-slate-500">
@@ -242,12 +266,12 @@ export default function ZeroDayNetHomePage() {
                         <span className={`rounded px-2 py-0.5 ${SEVERITY_BADGE_CLASS[item.severity] ?? "bg-slate-100 text-slate-700"}`}>
                           {SEVERITY_LABELS[item.severity] ?? item.severity}
                         </span>
-                        <span className="rounded bg-slate-100 px-2 py-0.5 text-slate-800">
-                          {item.language}
-                        </span>
+                        {item.category && (
                         <span className="rounded bg-amber-100 px-2 py-0.5 text-amber-800">
                           {item.category}
                         </span>
+                        )
+                        }
                       </div>
                       <span className="font-mono text-slate-500">
                         {item.cveId} · {item.cweId}
@@ -276,9 +300,13 @@ export default function ZeroDayNetHomePage() {
                   </div>
 
                   <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-500">
-                    <span>업데이트: {formatKstDate(item.updatedAtUtc, "full")}</span>
-                    <span className="font-semibold text-slate-900 group-hover:translate-x-0.5 transition">
-                      비교 보기 →
+                    <span className="inline-flex items-center gap-1">
+                      <i className="bi bi-calendar3" aria-hidden="true" />
+                      업데이트: {formatKstDate(item.updatedAtUtc, "full")}
+                    </span>
+                    <span className="inline-flex items-center gap-1 font-semibold text-slate-900 group-hover:translate-x-0.5 transition">
+                      비교 보기
+                      <i className="bi bi-arrow-right" aria-hidden="true" />
                     </span>
                   </div>
                 </Link>
