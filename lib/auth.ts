@@ -49,6 +49,45 @@ const API_BASE_URL =
 
 const STORAGE_KEY = "zerodaynet_auth";
 
+interface JwtPayload {
+  exp?: number;
+  iat?: number;
+  _id?: number | string;
+  type?: string;
+  iss?: string;
+  [key: string]: unknown;
+}
+
+function decodeJwtPayload(token: string): JwtPayload | null {
+  try {
+    const parts = token.split(".");
+    if (parts.length < 2) return null;
+    const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, "=");
+    const json = decodeURIComponent(
+      Array.from(atob(padded))
+        .map((c) => `%${c.charCodeAt(0).toString(16).padStart(2, "0")}`)
+        .join("")
+    );
+    return JSON.parse(json) as JwtPayload;
+  } catch {
+    return null;
+  }
+}
+
+export function isTokenExpired(token: string, skewSeconds = 30): boolean {
+  const payload = decodeJwtPayload(token);
+  if (!payload?.exp) return true;
+  const nowSeconds = Math.floor(Date.now() / 1000);
+  return payload.exp <= nowSeconds + skewSeconds;
+}
+
+export function isAccessTokenExpired(skewSeconds = 30): boolean {
+  const auth = getStoredAuth();
+  if (!auth?.token?.accessToken) return true;
+  return isTokenExpired(auth.token.accessToken, skewSeconds);
+}
+
 export function getStoredAuth(): AuthState | null {
   if (typeof window === "undefined") return null;
   try {
@@ -249,4 +288,105 @@ export async function verifyPasswordResetCode(email: string, code: string): Prom
 
 export async function resetPassword(email: string, resetToken: string, newPassword: string): Promise<void> {
   await postAuth("/auth/password/reset", { email, resetToken, newPassword });
+}
+
+let refreshPromise: Promise<AuthState> | null = null;
+
+async function refreshAuthInternal(): Promise<AuthState> {
+  const auth = getStoredAuth();
+  const refreshToken = auth?.token?.refreshToken;
+  if (!refreshToken) {
+    clearAuth();
+    throw new Error("리프레시 토큰이 없습니다. 다시 로그인해 주세요.");
+  }
+
+  const response = await fetch(`${API_BASE_URL}/auth/refresh`, {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${refreshToken}`,
+    },
+  });
+
+  const data = await response.json().catch(() => null);
+
+  if (!response.ok || !data?.ok || !data?.accessToken || !data?.refreshToken) {
+    clearAuth();
+    throw new Error(data?.message || "토큰 재발급에 실패했습니다. 다시 로그인해 주세요.");
+  }
+
+  const next: AuthState = {
+    user: auth.user,
+    token: {
+      accessToken: data.accessToken,
+      refreshToken: data.refreshToken,
+    },
+  };
+  storeAuth(next);
+  return next;
+}
+
+export async function refreshAuth(): Promise<AuthState> {
+  if (!refreshPromise) {
+    refreshPromise = refreshAuthInternal().finally(() => {
+      refreshPromise = null;      
+    });
+  }
+  return refreshPromise;
+}
+
+/**
+ * accessToken 만료를 확인하고, 만료(또는 임박) 시 /auth/refresh로 재발급받아
+ * 유효한 accessToken을 반환합니다.
+ */
+export async function ensureFreshAccessToken(skewSeconds = 30): Promise<string | null> {
+  const auth = getStoredAuth();
+  if (!auth?.token?.accessToken) return null;
+
+  if (!isTokenExpired(auth.token.accessToken, skewSeconds)) {
+    return auth.token.accessToken;
+  }
+
+  try {
+    const refreshed = await refreshAuth();
+    console.log("[auth] accessToken 갱신 완료");
+    return refreshed.token.accessToken;
+  } catch {
+    return null;
+  }
+}
+
+function withAuthorization(init: RequestInit, accessToken: string): RequestInit {
+  const headers = new Headers(init.headers ?? {});
+  headers.set("Authorization", `Bearer ${accessToken}`);
+  return { ...init, headers };
+}
+
+/**
+ * 인증이 필요한 API 호출용 fetch.
+ * - accessToken 만료(임박) 시 자동으로 /auth/refresh로 재발급
+ * - 401 응답 시 한 번 재발급 후 재시도
+ */
+export async function fetchWithAuth(input: string, init: RequestInit = {}): Promise<Response> {
+  const auth = getStoredAuth();
+  if (!auth?.token?.accessToken) {
+    return fetch(input, init);
+  }
+
+  let accessToken = await ensureFreshAccessToken();
+  if (!accessToken) {
+    // refresh token도 만료된 경우 기존 토큰으로 한 번 시도(서버가 401 반환)
+    accessToken = auth.token.accessToken;
+  }
+
+  let response = await fetch(input, withAuthorization(init, accessToken));
+  if (response.status !== 401) return response;
+
+  // accessToken이 만료되어 401이 된 경우 재발급 후 1회 재시도
+  try {
+    const refreshed = await refreshAuth();
+    response = await fetch(input, withAuthorization(init, refreshed.token.accessToken));
+    return response;
+  } catch {
+    return response;
+  }
 }

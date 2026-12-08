@@ -1,3 +1,5 @@
+import { fetchWithAuth } from "@/lib/auth";
+
 export interface CodeLine {
   line: number;
   code: string;
@@ -107,19 +109,6 @@ export class ApiError extends Error {
   }
 }
 
-function getAuthHeaders(): Record<string, string> {
-  if (typeof window === "undefined") return {};
-  try {
-    const raw = window.localStorage.getItem("zerodaynet_auth");
-    if (!raw) return {};
-    const parsed = JSON.parse(raw);
-    const token = parsed?.token?.accessToken;
-    return token ? { Authorization: `Bearer ${token}` } : {};
-  } catch {
-    return {};
-  }
-}
-
 async function throwApiError(response: Response): Promise<never> {
   const data = await response.json().catch(() => null);
   throw new ApiError(
@@ -131,9 +120,9 @@ async function throwApiError(response: Response): Promise<never> {
 export async function createPattern(
   payload: Omit<VulnerabilityPattern, "updatedAtUtc"> & { updatedAtUtc?: string }
 ): Promise<VulnerabilityPattern> {
-  const response = await fetch(`${API_BASE_URL}/api/v1/patterns`, {
+  const response = await fetchWithAuth(`${API_BASE_URL}/api/v1/patterns`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", ...getAuthHeaders() },
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
   if (!response.ok) await throwApiError(response);
@@ -144,9 +133,9 @@ export async function updatePattern(
   slug: string,
   payload: Omit<VulnerabilityPattern, "updatedAtUtc"> & { updatedAtUtc?: string }
 ): Promise<VulnerabilityPattern> {
-  const response = await fetch(`${API_BASE_URL}/api/v1/patterns/${encodeURIComponent(slug)}`, {
+  const response = await fetchWithAuth(`${API_BASE_URL}/api/v1/patterns/${encodeURIComponent(slug)}`, {
     method: "PUT",
-    headers: { "Content-Type": "application/json", ...getAuthHeaders() },
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
   if (!response.ok) await throwApiError(response);
@@ -154,9 +143,8 @@ export async function updatePattern(
 }
 
 export async function deletePattern(slug: string): Promise<void> {
-  const response = await fetch(`${API_BASE_URL}/api/v1/patterns/${encodeURIComponent(slug)}`, {
+  const response = await fetchWithAuth(`${API_BASE_URL}/api/v1/patterns/${encodeURIComponent(slug)}`, {
     method: "DELETE",
-    headers: { ...getAuthHeaders() },
   });
   if (!response.ok) await throwApiError(response);
 }
@@ -195,9 +183,9 @@ export async function fetchComments(slug: string): Promise<PatternComment[]> {
 }
 
 export async function createComment(slug: string, content: string): Promise<PatternComment> {
-  const response = await fetch(`${API_BASE_URL}/api/v1/patterns/${encodeURIComponent(slug)}/comments`, {
+  const response = await fetchWithAuth(`${API_BASE_URL}/api/v1/patterns/${encodeURIComponent(slug)}/comments`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", ...getAuthHeaders() },
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ content }),
   });
   if (!response.ok) await throwApiError(response);
@@ -205,9 +193,9 @@ export async function createComment(slug: string, content: string): Promise<Patt
 }
 
 export async function updateComment(slug: string, commentId: number, content: string): Promise<PatternComment> {
-  const response = await fetch(`${API_BASE_URL}/api/v1/patterns/${encodeURIComponent(slug)}/comments/${commentId}`, {
+  const response = await fetchWithAuth(`${API_BASE_URL}/api/v1/patterns/${encodeURIComponent(slug)}/comments/${commentId}`, {
     method: "PUT",
-    headers: { "Content-Type": "application/json", ...getAuthHeaders() },
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ content }),
   });
   if (!response.ok) await throwApiError(response);
@@ -215,9 +203,8 @@ export async function updateComment(slug: string, commentId: number, content: st
 }
 
 export async function deleteComment(slug: string, commentId: number): Promise<void> {
-  const response = await fetch(`${API_BASE_URL}/api/v1/patterns/${encodeURIComponent(slug)}/comments/${commentId}`, {
+  const response = await fetchWithAuth(`${API_BASE_URL}/api/v1/patterns/${encodeURIComponent(slug)}/comments/${commentId}`, {
     method: "DELETE",
-    headers: { ...getAuthHeaders() },
   });
   if (!response.ok) await throwApiError(response);
 }
