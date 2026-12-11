@@ -304,10 +304,6 @@ export default function ZeroDayNetHomePage() {
                       <i className="bi bi-calendar3" aria-hidden="true" />
                       업데이트: {formatKstDate(item.updatedAtUtc, "full")}
                     </span>
-                    <span className="inline-flex items-center gap-1 font-semibold text-slate-900 group-hover:translate-x-0.5 transition">
-                      비교 보기
-                      <i className="bi bi-arrow-right" aria-hidden="true" />
-                    </span>
                   </div>
                 </Link>
               ))}
