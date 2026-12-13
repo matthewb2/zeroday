@@ -28,7 +28,7 @@ public class UserController {
         this.userService = userService;
     }
 
-    @PostMapping({"", "/"})
+    @PostMapping("")
     public ResponseEntity<UserSignupResponse> signup(@Valid @RequestBody UserSignupRequest request) {
         UserSignupResponse response = userService.signup(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
@@ -68,7 +68,7 @@ public class UserController {
         return Map.of("ok", 1);
     }
 
-    @GetMapping({"", "/"})
+    @GetMapping("")
     public UserListResponse listUsers(
             @RequestParam(name = "_id", required = false) Long id,
             @RequestParam(required = false) String email,

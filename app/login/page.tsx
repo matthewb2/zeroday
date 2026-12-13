@@ -153,7 +153,7 @@ export default function LoginPage() {
                 autoComplete="email"
                 required
                 className="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none"
-                placeholder="u1@market.com"
+                placeholder="u1@zeroday.net"
               />
             </label>
 

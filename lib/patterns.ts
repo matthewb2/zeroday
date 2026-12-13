@@ -98,6 +98,13 @@ export async function fetchPatternBySlug(slug: string): Promise<VulnerabilityPat
   return parseJsonResponse<VulnerabilityPattern>(response);
 }
 
+export async function fetchMyPatterns(): Promise<VulnerabilityPattern[]> {
+  const response = await fetchWithAuth(`${API_BASE_URL}/api/v1/patterns/users`, {
+    cache: "no-store",
+  });
+  return parseJsonResponse<VulnerabilityPattern[]>(response);
+}
+
 export type FieldErrors = Record<string, { msg?: string; value?: unknown; type?: string; location?: string }>;
 
 export class ApiError extends Error {
