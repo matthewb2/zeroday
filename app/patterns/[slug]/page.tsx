@@ -30,7 +30,7 @@ function CodePanel({
   const isVuln = tone === "vuln";
   return (
     <div
-      className={`rounded-xl border p-4 space-y-3 ${
+      className={`rounded-xl border p-4 space-y-3 max-sm:rounded-none max-sm:border-x-0 max-sm:px-0 ${
         isVuln ? "border-rose-200 bg-white" : "border-emerald-200 bg-white"
       }`}
     >
@@ -53,7 +53,7 @@ function CodePanel({
         </span>
       </div>
 
-      <div className="overflow-x-auto rounded-lg bg-slate-950 p-3 font-mono text-xs text-slate-100">
+      <div className="overflow-x-auto rounded-lg bg-slate-950 p-3 font-mono text-xs text-slate-100 max-sm:rounded-none">
         {lines.map((item) => {
           const isHighlighted =
             (isVuln && item.highlight === "vuln") ||
@@ -66,7 +66,7 @@ function CodePanel({
               key={item.line}
               type="button"
               onClick={() => onSelectLine(tone, item)}
-              className={`flex w-full items-start gap-3 rounded px-2 py-1 text-left transition ${
+              className={`flex w-full items-start gap-3 rounded px-2 py-1 text-left transition max-sm:rounded-none ${
                 isHighlighted
                   ? isVuln
                     ? "bg-rose-950/80 hover:bg-rose-900/80"
@@ -206,8 +206,8 @@ export default function PatternDetailPage() {
   return (
     <>
       <SiteHeader />
-      <main className="min-h-screen bg-slate-50 text-slate-900">
-        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8 space-y-6">
+      <main className="min-h-screen bg-slate-50 text-slate-900 max-sm:bg-white">
+        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8 space-y-6 max-sm:py-4 max-sm:space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div />
             <div className="flex items-center gap-2">
@@ -269,7 +269,7 @@ export default function PatternDetailPage() {
           </div>
         </div>
 
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-3">
+        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-3 max-sm:rounded-none max-sm:border-0 max-sm:shadow-none max-sm:px-0 max-sm:py-2">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="flex flex-wrap items-center gap-2 font-semibold">
               <span className={`rounded px-2.5 py-0.5 ${SEVERITY_BADGE_CLASS[pattern.severity] ?? "bg-slate-100 text-slate-700"}`}>
@@ -295,19 +295,19 @@ export default function PatternDetailPage() {
           </h1>
 
           <div className="grid grid-cols-1 gap-3 pt-2 md:grid-cols-3">
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 max-sm:rounded-none max-sm:border-0 max-sm:bg-transparent max-sm:px-0 max-sm:py-2">
               <p className="text-xs font-bold text-amber-700">1. 취약 원인</p>
               <p className="mt-1 text-sm leading-relaxed text-slate-700">
                 {pattern.summaryCause}
               </p>
             </div>
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 max-sm:rounded-none max-sm:border-0 max-sm:bg-transparent max-sm:px-0 max-sm:py-2">
               <p className="text-xs font-bold text-rose-700">2. 발생 결과</p>
               <p className="mt-1 text-sm leading-relaxed text-slate-700">
                 {pattern.summaryEffect}
               </p>
             </div>
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 max-sm:rounded-none max-sm:border-0 max-sm:bg-transparent max-sm:px-0 max-sm:py-2">
               <p className="text-xs font-bold text-emerald-700">3. 방어 방법</p>
               <p className="mt-1 text-sm leading-relaxed text-slate-700">
                 {pattern.summaryDefense}
@@ -317,13 +317,13 @@ export default function PatternDetailPage() {
         </section>
 
         <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div className="rounded-xl border border-rose-200 bg-rose-50/60 p-4">
+          <div className="rounded-xl border border-rose-200 bg-rose-50/60 p-4 max-sm:rounded-none max-sm:border-0 max-sm:bg-transparent max-sm:px-0 max-sm:py-2">
             <p className="text-xs font-bold text-rose-800">위험 입력 예시</p>
             <p className="mt-1.5 rounded-lg bg-white px-3 py-2 font-mono text-xs text-rose-900 border border-rose-200">
               {pattern.attackExample}
             </p>
           </div>
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4">
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 max-sm:rounded-none max-sm:border-0 max-sm:bg-transparent max-sm:px-0 max-sm:py-2">
             <p className="text-xs font-bold text-emerald-800">방어 적용 원리</p>
             <p className="mt-1.5 rounded-lg bg-white px-3 py-2 text-xs leading-relaxed text-emerald-950 border border-emerald-200">
               {pattern.defensePoint}

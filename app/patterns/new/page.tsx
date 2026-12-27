@@ -23,29 +23,6 @@ export default function NewPatternPage() {
   const router = useRouter();
   const { user, ready } = useAuth();
   const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    if (ready && !user) {
-      router.replace("/login");
-    }
-  }, [ready, user, router]);
-
-  if (!ready) {
-    return (
-      <>
-        <SiteHeader />
-        <main className="min-h-screen bg-slate-50 p-8 text-sm text-slate-700">로딩 중...</main>
-      </>
-    );
-  }
-  if (!user) {
-    return (
-      <>
-        <SiteHeader />
-        <main className="min-h-screen bg-slate-50 p-8 text-sm text-slate-700">로그인이 필요합니다. 로그인 페이지로 이동합니다...</main>
-      </>
-    );
-  }
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
@@ -78,6 +55,29 @@ export default function NewPatternPage() {
   const [labSteps, setLabSteps] = useState<LabStep[]>([emptyLabStep(1)]);
   const [labScreenshots, setLabScreenshots] = useState<LabScreenshot[]>([]);
   const [uploadingScreenshots, setUploadingScreenshots] = useState(false);
+
+  useEffect(() => {
+    if (ready && !user) {
+      router.replace("/login");
+    }
+  }, [ready, user, router]);
+
+  if (!ready) {
+    return (
+      <>
+        <SiteHeader />
+        <main className="min-h-screen bg-slate-50 p-8 text-sm text-slate-700">로딩 중...</main>
+      </>
+    );
+  }
+  if (!user) {
+    return (
+      <>
+        <SiteHeader />
+        <main className="min-h-screen bg-slate-50 p-8 text-sm text-slate-700">로그인이 필요합니다. 로그인 페이지로 이동합니다...</main>
+      </>
+    );
+  }
 
   const setField = (key: keyof typeof form, value: string) =>
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -411,7 +411,16 @@ export default function NewPatternPage() {
           )}
 
           <div className="flex items-center gap-3">
-            <button type="submit" disabled={loading} className="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60">
+            <button
+              type="submit"
+              disabled={loading}
+              onPointerDown={(e) => {
+                if (e.pointerType !== "touch" || loading) return;
+                e.preventDefault();
+                e.currentTarget.form?.requestSubmit();
+              }}
+              className="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+            >
               {loading ? "등록 중..." : "취약점 등록"}
             </button>
             <Link href="/" className="rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100">

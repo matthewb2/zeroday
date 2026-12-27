@@ -476,7 +476,16 @@ export default function EditPatternPage() {
           )}
 
           <div className="flex items-center gap-3">
-            <button type="submit" disabled={loading} className="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60">
+            <button
+              type="submit"
+              disabled={loading}
+              onPointerDown={(e) => {
+                if (e.pointerType !== "touch" || loading) return;
+                e.preventDefault();
+                e.currentTarget.form?.requestSubmit();
+              }}
+              className="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+            >
               {loading ? "저장 중..." : "수정 저장"}
             </button>
             <Link href={`/patterns/${slug}`} className="rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100">
