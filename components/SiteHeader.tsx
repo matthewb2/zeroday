@@ -24,8 +24,7 @@ export function ZeroDayNetShieldLogo() {
         <circle cx="18" cy="26.5" r="1.8" fill="#10B981" />
       </svg>
       <div className="flex items-baseline gap-1.5">
-        <span className="text-lg font-extrabold tracking-tight text-slate-900">제로데이넷</span>
-        <span className="font-mono text-xs font-bold text-rose-600">ZeroDayNet</span>
+        <span className="text-lg font-extrabold tracking-tight text-slate-900">제로데이넷</span>        
       </div>
     </div>
   );
