@@ -120,7 +120,7 @@ export interface SignupRequest {
 }
 
 export async function signup(request: SignupRequest): Promise<void> {
-  const response = await fetch(`${API_BASE_URL}/users/`, {
+  const response = await fetch(`${API_BASE_URL}/users`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(request),
